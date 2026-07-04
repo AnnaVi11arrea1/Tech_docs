@@ -1,0 +1,8 @@
+---
+id: iot
+name: "IoT Devices"
+order: 3
+tagline: "Embedded & IoT device reference"
+placeholder: true
+placeholder_text: "This reference hasn't been written yet. To add content, copy the structure of data/cisco.yml into this file, remove the 'placeholder' keys, and run: ruby generate.rb"
+sections: []

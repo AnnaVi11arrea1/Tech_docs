@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Docs — Network Command Reference</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --sidebar-bg: #10161f;
+    --sidebar-fg: #aeb9c9;
+    --sidebar-fg-dim: #5f6f83;
+    --sidebar-active: #1c2736;
+    --accent: #06b6d4;
+    --accent-soft: rgba(6, 182, 212, .12);
+    --accent-deep: #0891b2;
+    --fg: #1c2733;
+    --fg-muted: #5c6b7c;
+    --border: #e2e8f0;
+    --cmd-bg: #f1f5f9;
+    --cmd-fg: #0f3a4e;
+    --prompt-fg: #b45309;
+    --mark-bg: #fde68a;
+    --shadow: 0 1px 3px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1017;
+      --panel: #131a24;
+      --sidebar-bg: #090d13;
+      --sidebar-fg: #93a1b3;
+      --sidebar-fg-dim: #4d5b6e;
+      --sidebar-active: #182230;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, .1);
+      --accent-deep: #67e8f9;
+      --fg: #dbe4ee;
+      --fg-muted: #8b9aac;
+      --border: #1f2a38;
+      --cmd-bg: #0d1420;
+      --cmd-fg: #9adbf0;
+      --prompt-fg: #fbbf24;
+      --mark-bg: #78561a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    overflow: hidden;
+  }
+  code, .cmd { font-family: "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace; }
+
+  /* ---------- Sidebar ---------- */
+  #sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-fg);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .brand {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: .4px;
+    color: #e8eef5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 .logo {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    flex: none;
+  }
+  .brand .sub { font-size: 11.5px; color: var(--sidebar-fg-dim); margin-top: 6px; letter-spacing: .3px; }
+
+  .device-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 14px 16px 10px;
+  }
+  .device-tab {
+    flex: 1;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--sidebar-fg);
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .device-tab:hover { border-color: var(--accent); color: #e8eef5; }
+  .device-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #06222b;
+  }
+  .device-tab .soon {
+    display: block;
+    font-size: 9px;
+    font-weight: 500;
+    opacity: .65;
+    margin-top: 2px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+
+  nav { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
+  nav::-webkit-scrollbar { width: 8px; }
+  nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+  .nav-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--sidebar-fg-dim);
+    padding: 14px 10px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    color: var(--sidebar-fg);
+    padding: 9px 10px 9px 12px;
+    border-radius: 0 7px 7px 0;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.3;
+    transition: background .12s ease;
+  }
+  .nav-item:hover { background: var(--sidebar-active); color: #e8eef5; }
+  .nav-item.active {
+    background: var(--sidebar-active);
+    border-left-color: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .nav-item .count {
+    font-size: 10.5px;
+    color: var(--sidebar-fg-dim);
+    background: rgba(255,255,255,.05);
+    border-radius: 10px;
+    padding: 2px 8px;
+    flex: none;
+  }
+  .nav-item.active .count { color: var(--accent); }
+
+  /* ---------- Main column ---------- */
+  #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+
+  #topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+  #searchwrap { position: relative; flex: 1; max-width: 640px; }
+  #searchwrap .icon {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--fg-muted); pointer-events: none; display: flex;
+  }
+  #search {
+    width: 100%;
+    padding: 10px 84px 10px 40px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #search::placeholder { color: var(--fg-muted); }
+  .kbd-hint {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: var(--fg-muted);
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 2px 7px; background: var(--panel);
+  }
+  #result-count { font-size: 13px; color: var(--fg-muted); white-space: nowrap; }
+
+  #content { flex: 1; overflow-y: auto; padding: 26px 32px 60px; scroll-behavior: smooth; }
+
+  .section-heading { margin: 4px 0 18px; }
+  .section-heading h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+  .section-heading .crumb {
+    font-size: 12px; color: var(--accent-deep); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+  }
+
+  .group {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .group > h3 {
+    margin: 0;
+    padding: 13px 20px;
+    font-size: 14.5px;
+    font-weight: 650;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .group > h3::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    background: var(--accent);
+    display: inline-block;
+    flex: none;
+  }
+  .group-note {
+    padding: 12px 20px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--fg-muted);
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(280px, 46%) 1fr;
+    gap: 4px 22px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+    position: relative;
+  }
+  .entry:last-child { border-bottom: none; }
+  .entry:hover { background: var(--accent-soft); }
+  .entry .cmd {
+    font-size: 13px;
+    color: var(--cmd-fg);
+    background: var(--cmd-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    word-break: break-word;
+    line-height: 1.45;
+  }
+  .entry .cmd .prompt { color: var(--prompt-fg); font-weight: 600; }
+  .entry .desc { font-size: 13.5px; color: var(--fg-muted); line-height: 1.5; padding-top: 4px; }
+  .entry .copy {
+    position: absolute;
+    top: 8px; right: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--fg-muted);
+    border-radius: 6px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .12s ease;
+    font-family: inherit;
+  }
+  .entry:hover .copy { opacity: 1; }
+  .entry .copy:hover { color: var(--accent-deep); border-color: var(--accent); }
+  .entry .copy.done { color: #16a34a; border-color: #16a34a; opacity: 1; }
+
+  mark { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+  .placeholder-card {
+    max-width: 560px;
+    margin: 60px auto;
+    text-align: center;
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+  }
+  .placeholder-card .big { font-size: 44px; margin-bottom: 12px; }
+  .placeholder-card h2 { margin: 0 0 10px; font-size: 20px; }
+  .placeholder-card p { color: var(--fg-muted); font-size: 14px; line-height: 1.6; margin: 0; }
+  .placeholder-card code {
+    background: var(--cmd-bg); border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 6px; font-size: 12.5px;
+  }
+
+  #no-results {
+    text-align: center;
+    color: var(--fg-muted);
+    padding: 70px 20px;
+    font-size: 15px;
+    display: none;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Search mode: show every matched section stacked */
+  body.searching .section-heading.search-context {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; overflow: auto; }
+    #sidebar { width: 100%; min-width: 0; height: auto; }
+    nav { max-height: 240px; }
+    #main { height: auto; }
+    #content { overflow: visible; }
+    .entry { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand">
+    <h1><span class="logo">⌘</span> Tech Docs</h1>
+    <div class="sub">Network command reference · <%= command_count %> commands</div>
+  </div>
+
+  <div class="device-tabs">
+    <%- devices.each_with_index do |dev, i| -%>
+    <button class="device-tab<%= ' active' if i.zero? %>" data-device="<%= h dev['id'] %>">
+      <%= h dev['name'].split(' ').first %>
+      <%- if dev['placeholder'] -%><span class="soon">soon</span><%- end -%>
+    </button>
+    <%- end -%>
+  </div>
+
+  <nav>
+    <%- devices.each_with_index do |dev, di| -%>
+    <div class="nav-group<%= ' hidden' unless di.zero? %>" data-device="<%= h dev['id'] %>">
+      <div class="nav-label"><%= h dev['tagline'] %></div>
+      <%- (dev['sections'] || []).each_with_index do |sec, si| -%>
+      <button class="nav-item<%= ' active' if si.zero? %>" data-target="<%= h dev['id'] %>-<%= h sec['id'] %>">
+        <span><%= h sec['title'] %></span>
+        <span class="count"><%= (sec['groups'] || []).sum { |g| (g['entries'] || []).length } %></span>
+      </button>
+      <%- end -%>
+    </div>
+    <%- end -%>
+  </nav>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <div id="searchwrap">
+      <span class="icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input id="search" type="search" placeholder="Search commands… (e.g. trunk, ospf, port-security)" autocomplete="off" spellcheck="false">
+      <span class="kbd-hint">/</span>
+    </div>
+    <span id="result-count"></span>
+  </div>
+
+  <div id="content">
+    <%- devices.each_with_index do |dev, di| -%>
+    <div class="device-panel<%= ' hidden' unless di.zero? %>" data-device="<%= h dev['id'] %>">
+      <%- if dev['placeholder'] -%>
+      <div class="placeholder-card">
+        <div class="big">🚧</div>
+        <h2><%= h dev['name'] %> — coming soon</h2>
+        <p><%= h dev['placeholder_text'] %></p>
+      </div>
+      <%- end -%>
+      <%- (dev['sections'] || []).each_with_index do |sec, si| -%>
+      <section class="doc-section<%= ' hidden' unless si.zero? %>" id="<%= h dev['id'] %>-<%= h sec['id'] %>">
+        <div class="section-heading">
+          <div class="crumb"><%= h dev['name'] %></div>
+          <h2><%= h sec['title'] %></h2>
+        </div>
+        <%- (sec['groups'] || []).each do |grp| -%>
+        <div class="group">
+          <h3><%= h grp['title'] %></h3>
+          <%- if grp['note'] -%>
+          <div class="group-note"><%= h grp['note'] %></div>
+          <%- end -%>
+          <%- (grp['entries'] || []).each do |e|
+                prompt, cmd = split_prompt(e['cmd']) -%>
+          <div class="entry" data-search="<%= h "#{e['cmd']} #{e['desc']} #{grp['title']} #{sec['title']}".downcase %>">
+            <span class="cmd" data-copy="<%= h e['cmd'] %>"><%- if prompt -%><span class="prompt"><%= h prompt %></span> <%- end -%><span class="cmd-text"><%= h cmd %></span></span>
+            <span class="desc"><%= h e['desc'] %></span>
+            <button class="copy" title="Copy command">copy</button>
+          </div>
+          <%- end -%>
+        </div>
+        <%- end -%>
+      </section>
+      <%- end -%>
+    </div>
+    <%- end -%>
+    <div id="no-results">No commands match your search.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var search = document.getElementById('search');
+  var resultCount = document.getElementById('result-count');
+  var noResults = document.getElementById('no-results');
+  var deviceTabs = Array.prototype.slice.call(document.querySelectorAll('.device-tab'));
+  var navGroups = Array.prototype.slice.call(document.querySelectorAll('.nav-group'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.device-panel'));
+  var content = document.getElementById('content');
+  var activeDevice = deviceTabs.length ? deviceTabs[0].dataset.device : null;
+
+  // ---- Device tab switching ----
+  deviceTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activeDevice = tab.dataset.device;
+      deviceTabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+      navGroups.forEach(function (g) { g.classList.toggle('hidden', g.dataset.device !== activeDevice); });
+      panels.forEach(function (p) { p.classList.toggle('hidden', p.dataset.device !== activeDevice); });
+      clearSearch();
+      // Reset to the first section of the device
+      var group = navGroups.filter(function (g) { return g.dataset.device === activeDevice; })[0];
+      if (group) {
+        var first = group.querySelector('.nav-item');
+        if (first) activateSection(first);
+      }
+      content.scrollTop = 0;
+    });
+  });
+
+  // ---- Section nav ----
+  function activateSection(item) {
+    navItems.forEach(function (n) { n.classList.remove('active'); });
+    item.classList.add('active');
+    var panel = panels.filter(function (p) { return p.dataset.device === activeDevice; })[0];
+    if (!panel) return;
+    Array.prototype.forEach.call(panel.querySelectorAll('.doc-section'), function (s) {
+      s.classList.toggle('hidden', s.id !== item.dataset.target);
+    });
+    content.scrollTop = 0;
+  }
+  navItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      if (search.value) clearSearch();
+      activateSection(item);
+    });
+  });
+
+  // ---- Search ----
+  function escapeReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function unhighlight(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('mark'), function (m) {
+      m.replaceWith(document.createTextNode(m.textContent));
+    });
+    root.normalize && root.normalize();
+  }
+
+  function highlight(el, query) {
+    var re = new RegExp(escapeReg(query), 'gi');
+    ['.cmd-text', '.prompt', '.desc'].forEach(function (sel) {
+      var node = el.querySelector(sel);
+      if (!node) return;
+      var text = node.textContent;
+      if (!re.test(text)) { re.lastIndex = 0; return; }
+      re.lastIndex = 0;
+      node.innerHTML = text.replace(re, function (m) {
+        return '<mark>' + m.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</mark>';
+      });
+    });
+  }
+
+  function clearSearch() {
+    search.value = '';
+    runSearch('');
+  }
+
+  function runSearch(raw) {
+    var q = raw.trim().toLowerCase();
+    var panel = panels.filter(function (p) { return p.dataset.device === activeDevice; })[0];
+    if (!panel) return;
+
+    unhighlight(panel);
+
+    if (!q) {
+      body.classList.remove('searching');
+      resultCount.textContent = '';
+      noResults.style.display = 'none';
+      // Restore: show only the nav-active section, all groups/entries visible
+      var active = navItems.filter(function (n) {
+        return n.classList.contains('active') && !n.closest('.nav-group').classList.contains('hidden');
+      })[0];
+      Array.prototype.forEach.call(panel.querySelectorAll('.doc-section'), function (s) {
+        s.classList.toggle('hidden', !active || s.id !== active.dataset.target);
+        s.querySelector('.section-heading').classList.remove('search-context');
+      });
+      Array.prototype.forEach.call(panel.querySelectorAll('.group, .entry'), function (el) {
+        el.classList.remove('hidden');
+      });
+      return;
+    }
+
+    body.classList.add('searching');
+    var total = 0;
+
+    Array.prototype.forEach.call(panel.querySelectorAll('.doc-section'), function (sec) {
+      var secMatches = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll('.group'), function (grp) {
+        var grpMatches = 0;
+        Array.prototype.forEach.call(grp.querySelectorAll('.entry'), function (entry) {
+          var hit = entry.dataset.search.indexOf(q) !== -1;
+          entry.classList.toggle('hidden', !hit);
+          if (hit) { grpMatches++; highlight(entry, raw.trim()); }
+        });
+        grp.classList.toggle('hidden', grpMatches === 0);
+        secMatches += grpMatches;
+      });
+      sec.classList.toggle('hidden', secMatches === 0);
+      sec.querySelector('.section-heading').classList.add('search-context');
+      total += secMatches;
+    });
+
+    resultCount.textContent = total + (total === 1 ? ' match' : ' matches');
+    noResults.style.display = total === 0 ? 'block' : 'none';
+    content.scrollTop = 0;
+  }
+
+  var debounce;
+  search.addEventListener('input', function () {
+    clearTimeout(debounce);
+    debounce = setTimeout(function () { runSearch(search.value); }, 90);
+  });
+
+  // "/" focuses search
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+      search.select();
+    }
+    if (e.key === 'Escape' && document.activeElement === search) {
+      clearSearch();
+      search.blur();
+    }
+  });
+
+  // ---- Copy buttons ----
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy');
+    if (!btn) return;
+    var cmdEl = btn.parentElement.querySelector('.cmd');
+    var text = cmdEl.dataset.copy;
+    // Strip the device prompt (e.g. "R1(config)# ") so what's pasted is runnable
+    var stripped = text.replace(/^\S+(?:\([^)]*\))?[#>]\s+/, '');
+    (navigator.clipboard ? navigator.clipboard.writeText(stripped) : Promise.reject())
+      .then(function () {
+        btn.textContent = 'copied!';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'copy'; btn.classList.remove('done'); }, 1200);
+      })
+      .catch(function () {
+        btn.textContent = 'ctrl+c';
+        var range = document.createRange();
+        range.selectNodeContents(cmdEl);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        setTimeout(function () { btn.textContent = 'copy'; }, 1500);
+      });
+  });
+})();
+</script>
+</body>
+</html>
