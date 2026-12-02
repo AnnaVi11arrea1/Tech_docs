@@ -4,138 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Docs — Network Command Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
+  /* ==========================================================================
+     HOLOGRAPHIC — the rainbow-metallic "iridescent paint" theme, ported from
+     the AI trading bot UI onto the Tech Docs shell.
+
+     The whole look hangs off ONE moving gradient (--holo) and two techniques:
+       1. holo TEXT   — clip the gradient to the glyphs
+       2. holo BORDER — paint the gradient into the border via a two-layer bg
+                        (panel fill in padding-box, spectrum in border-box)
+     ========================================================================== */
   :root {
-    --bg: #f4f6f9;
-    --panel: #ffffff;
-    --sidebar-bg: #10161f;
-    --sidebar-fg: #aeb9c9;
-    --sidebar-fg-dim: #5f6f83;
-    --sidebar-active: #1c2736;
-    --accent: #06b6d4;
-    --accent-soft: rgba(6, 182, 212, .12);
-    --accent-deep: #0891b2;
-    --fg: #1c2733;
-    --fg-muted: #5c6b7c;
-    --border: #e2e8f0;
-    --cmd-bg: #f1f5f9;
-    --cmd-fg: #0f3a4e;
-    --prompt-fg: #b45309;
-    --mark-bg: #fde68a;
-    --shadow: 0 1px 3px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .05);
+    /* the spectrum: magenta → violet → blue → cyan → teal-green → lime,
+       looping so it scrolls seamlessly */
+    --holo: linear-gradient(115deg,
+      #ff2bd6, #c74bff, #5b6bff, #00e0ff, #1bffc3, #c6ff2e,
+      #00e0ff, #c74bff, #ff2bd6);
+
+    --c-magenta:#ff2bd6; --c-violet:#c74bff; --c-blue:#5b6bff;
+    --c-cyan:#00e0ff; --c-teal:#1bffc3; --c-lime:#c6ff2e;
+
+    /* dark-gray ground, nudged slightly cool toward the accents */
+    --bg-0:#1c1d22;          /* the page */
+    --bg-1:#202127;          /* panel base */
+    --bg-2:#25262d;          /* raised panel base */
+    --ink:#eef4ff;           /* primary text */
+    --muted:#9aa6bd;         /* secondary text */
+    --ground:#b6ff2e;        /* the neon alien ground */
+    --warn:#ffb638;          /* prompts / caution */
+
+    --panel-grad: linear-gradient(160deg, rgba(41,43,52,.96), rgba(28,29,36,.97));
+    --sidebar-grad: linear-gradient(180deg, rgba(24,25,31,.98), rgba(16,17,22,.98));
+    --hairline: rgba(120,180,255,.14);
+    --radius:14px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0b1017;
-      --panel: #131a24;
-      --sidebar-bg: #090d13;
-      --sidebar-fg: #93a1b3;
-      --sidebar-fg-dim: #4d5b6e;
-      --sidebar-active: #182230;
-      --accent: #22d3ee;
-      --accent-soft: rgba(34, 211, 238, .1);
-      --accent-deep: #67e8f9;
-      --fg: #dbe4ee;
-      --fg-muted: #8b9aac;
-      --border: #1f2a38;
-      --cmd-bg: #0d1420;
-      --cmd-fg: #9adbf0;
-      --prompt-fg: #fbbf24;
-      --mark-bg: #78561a;
-      --shadow: 0 1px 3px rgba(0, 0, 0, .4);
-    }
+
+  /* ---- motion ------------------------------------------------------------ */
+  @keyframes holo-text   { to { background-position: 300% 50%; } }
+  /* two layers: [panel fill (static), holo border (scrolls to 300%)] */
+  @keyframes holo-border { to { background-position: 0 0, 300% 50%; } }
+  @keyframes scanline    { 0% { transform: translateY(-100%);} 100% { transform: translateY(100vh);} }
+  @keyframes floatgrid   { to { background-position: 0 700px, 0 700px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+    #content { scroll-behavior: auto; }
   }
+
+  /* ---- base -------------------------------------------------------------- */
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
-    background: var(--bg);
-    color: var(--fg);
+    font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    background: var(--bg-0);
+    color: var(--ink);
     display: flex;
     overflow: hidden;
   }
-  code, .cmd { font-family: "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace; }
+  code, .cmd { font-family: 'Share Tech Mono', ui-monospace, Consolas, "SF Mono", Menlo, monospace; }
 
-  /* ---------- Sidebar ---------- */
+  /* backdrop: faint iridescent grid + a neon-green ground glow rising from the
+     bottom, echoing the crystal plain the car sits on */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(120% 70% at 50% 120%, rgba(182,255,46,.16), rgba(182,255,46,.04) 38%, transparent 60%),
+      radial-gradient(85% 55% at 10% -10%, rgba(199,75,255,.12), transparent 52%),
+      radial-gradient(85% 55% at 92% -6%, rgba(0,224,255,.11), transparent 52%),
+      linear-gradient(90deg, rgba(150,190,255,.05) 1px, transparent 1px),
+      linear-gradient(rgba(150,190,255,.05) 1px, transparent 1px),
+      var(--bg-0);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px, 100% 100%;
+    animation: floatgrid 24s linear infinite;
+  }
+
+  /* a single travelling scanline for the CRT/cyber cue */
+  body::after {
+    content:''; position:fixed; left:0; top:0; width:100%; height:3px; z-index:9999;
+    pointer-events:none; opacity:.5;
+    background:linear-gradient(transparent, rgba(120,220,255,.55), transparent);
+    animation:scanline 9s linear infinite;
+  }
+
+  /* iridescent NEON text — the spectrum clipped to the glyphs, lit from behind
+     by a layered glow so it reads like a neon sign */
+  .holo-text {
+    background:var(--holo); background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent;
+    animation:holo-text 9s linear infinite;
+    filter:
+      drop-shadow(0 0 4px rgba(0,224,255,.55))
+      drop-shadow(0 0 16px rgba(199,75,255,.5))
+      drop-shadow(0 0 30px rgba(255,43,214,.3));
+  }
+
+  /* ---- Sidebar ----------------------------------------------------------- */
   #sidebar {
     width: 280px;
     min-width: 280px;
-    background: var(--sidebar-bg);
-    color: var(--sidebar-fg);
     display: flex;
     flex-direction: column;
     height: 100vh;
+    position: relative;
+    z-index: 2;
+    color: var(--muted);
+    /* the signature surface: a moving spectrum painted into the right edge */
+    border: 0 solid transparent;
+    border-right-width: 2px;
+    background:
+      var(--sidebar-grad) padding-box,
+      var(--holo) border-box;
+    background-size: 100% 100%, 300% 300%;
+    background-position: 0 0, 0 50%;
+    animation: holo-border 12s linear infinite;
+    box-shadow:
+      2px 0 18px rgba(0,224,255,.16),
+      6px 0 60px rgba(199,75,255,.12);
   }
   .brand {
     padding: 22px 20px 16px;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid var(--hairline);
   }
   .brand h1 {
     margin: 0;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
     font-size: 17px;
-    font-weight: 650;
-    letter-spacing: .4px;
-    color: #e8eef5;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: 10px;
+    /* holo text, but the logo tile keeps its own fill */
+    background: var(--holo); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: holo-text 9s linear infinite;
+    filter:
+      drop-shadow(0 0 4px rgba(0,224,255,.55))
+      drop-shadow(0 0 16px rgba(199,75,255,.5));
   }
   .brand h1 .logo {
     width: 30px; height: 30px;
     border-radius: 8px;
-    background: linear-gradient(135deg, var(--accent), #6366f1);
+    background: linear-gradient(135deg, var(--c-cyan), var(--c-violet));
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: #04070a;
+    -webkit-text-fill-color: #04070a;
     font-size: 15px;
     flex: none;
+    box-shadow: 0 0 14px rgba(0,224,255,.5);
   }
-  .brand .sub { font-size: 11.5px; color: var(--sidebar-fg-dim); margin-top: 6px; letter-spacing: .3px; }
+  .brand .sub {
+    font-size: 11px; color: var(--muted); margin-top: 8px;
+    letter-spacing: 1.6px; text-transform: uppercase;
+  }
 
   .device-tabs {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     padding: 14px 16px 10px;
   }
   .device-tab {
     flex: 1;
-    background: transparent;
-    border: 1px solid rgba(255,255,255,.1);
-    color: var(--sidebar-fg);
-    border-radius: 8px;
-    padding: 7px 4px;
-    font-size: 12px;
-    font-weight: 600;
+    color: var(--ink);
+    border: 1px solid rgba(120,180,255,.25);
+    background: linear-gradient(160deg, rgba(20,28,38,.7), rgba(10,14,20,.7));
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: all .15s ease;
-    font-family: inherit;
+    transition: all .25s ease;
   }
-  .device-tab:hover { border-color: var(--accent); color: #e8eef5; }
+  .device-tab:hover {
+    border-color: transparent;
+    background: var(--panel-grad) padding-box, var(--holo) border-box;
+    background-size: 100% 100%, 300% 300%;
+    animation: holo-border 6s linear infinite;
+    box-shadow: 0 0 18px rgba(120,120,255,.35);
+    transform: translateY(-2px);
+  }
   .device-tab.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #06222b;
+    border-color: transparent;
+    color: #04070a;
+    background-image: var(--holo);
+    background-size: 300% 100%;
+    animation: holo-text 10s linear infinite;
+    box-shadow: 0 0 20px rgba(0,224,255,.4), 0 0 46px rgba(199,75,255,.24);
+    transform: none;
   }
   .device-tab .soon {
     display: block;
-    font-size: 9px;
-    font-weight: 500;
-    opacity: .65;
-    margin-top: 2px;
-    letter-spacing: .5px;
+    font-size: 8.5px;
+    font-weight: 400;
+    opacity: .7;
+    margin-top: 3px;
+    letter-spacing: 1px;
     text-transform: uppercase;
   }
 
   nav { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
   nav::-webkit-scrollbar { width: 8px; }
-  nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+  nav::-webkit-scrollbar-thumb { background: rgba(120,180,255,.18); border-radius: 4px; }
+  nav::-webkit-scrollbar-thumb:hover { background: rgba(0,224,255,.35); }
   .nav-label {
-    font-size: 10.5px;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--sidebar-fg-dim);
-    padding: 14px 10px 6px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    padding: 16px 10px 8px;
   }
   .nav-item {
     display: flex;
@@ -146,180 +235,277 @@
     text-align: left;
     background: none;
     border: none;
-    border-left: 2px solid transparent;
-    color: var(--sidebar-fg);
+    border-left: 3px solid transparent;
+    color: var(--muted);
     padding: 9px 10px 9px 12px;
-    border-radius: 0 7px 7px 0;
-    font-size: 13.5px;
-    cursor: pointer;
+    border-radius: 0 8px 8px 0;
     font-family: inherit;
-    line-height: 1.3;
-    transition: background .12s ease;
+    font-size: 13px;
+    letter-spacing: .3px;
+    cursor: pointer;
+    line-height: 1.35;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
   }
-  .nav-item:hover { background: var(--sidebar-active); color: #e8eef5; }
+  .nav-item:hover {
+    background: linear-gradient(90deg, rgba(0,224,255,.1), transparent);
+    color: var(--ink);
+    border-left-color: rgba(0,224,255,.45);
+  }
   .nav-item.active {
-    background: var(--sidebar-active);
-    border-left-color: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
+    background: linear-gradient(90deg, rgba(199,75,255,.16), rgba(0,224,255,.05) 60%, transparent);
+    border-left-color: var(--c-cyan);
+    color: #fff;
+    box-shadow: inset 0 0 22px rgba(0,224,255,.07);
+    text-shadow: 0 0 12px rgba(0,224,255,.5);
   }
   .nav-item .count {
-    font-size: 10.5px;
-    color: var(--sidebar-fg-dim);
-    background: rgba(255,255,255,.05);
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(120,180,255,.08);
+    border: 1px solid var(--hairline);
     border-radius: 10px;
     padding: 2px 8px;
     flex: none;
+    font-variant-numeric: tabular-nums;
   }
-  .nav-item.active .count { color: var(--accent); }
+  .nav-item.active .count {
+    color: var(--c-cyan);
+    border-color: rgba(0,224,255,.4);
+    box-shadow: 0 0 10px rgba(0,224,255,.25);
+  }
 
-  /* ---------- Main column ---------- */
-  #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+  /* ---- Main column ------------------------------------------------------- */
+  #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; position: relative; z-index: 1; }
 
   #topbar {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 14px 28px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
     flex: none;
+    border-bottom: 1px solid transparent;
+    background:
+      linear-gradient(160deg, rgba(32,33,39,.92), rgba(22,23,29,.94)) padding-box,
+      var(--holo) border-box;
+    background-size: 100% 100%, 300% 300%;
+    background-position: 0 0, 0 50%;
+    animation: holo-border 14s linear infinite;
+    box-shadow: 0 2px 18px rgba(0,0,0,.4), 0 1px 14px rgba(0,224,255,.1);
   }
   #searchwrap { position: relative; flex: 1; max-width: 640px; }
   #searchwrap .icon {
     position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
-    color: var(--fg-muted); pointer-events: none; display: flex;
+    color: var(--c-cyan); pointer-events: none; display: flex;
+    filter: drop-shadow(0 0 6px rgba(0,224,255,.6));
   }
   #search {
     width: 100%;
     padding: 10px 84px 10px 40px;
-    font-size: 14px;
     font-family: inherit;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1.5px solid var(--border);
+    font-size: 14px;
+    letter-spacing: .5px;
+    color: var(--ink);
+    background: rgba(10,14,20,.7);
+    border: 1.5px solid rgba(120,180,255,.25);
     border-radius: 10px;
     outline: none;
-    transition: border-color .15s ease, box-shadow .15s ease;
+    transition: border-color .2s ease, box-shadow .2s ease;
   }
-  #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  #search::placeholder { color: var(--fg-muted); }
+  #search:focus {
+    border-color: var(--c-cyan);
+    box-shadow: 0 0 0 3px rgba(0,224,255,.12), 0 0 20px rgba(0,224,255,.3);
+  }
+  #search::placeholder { color: var(--muted); opacity: .75; }
   .kbd-hint {
     position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-    font-size: 11px; color: var(--fg-muted);
-    border: 1px solid var(--border); border-radius: 5px;
-    padding: 2px 7px; background: var(--panel);
+    font-size: 11px; color: var(--muted);
+    border: 1px solid var(--hairline); border-radius: 5px;
+    padding: 2px 7px; background: rgba(10,14,20,.8);
   }
-  #result-count { font-size: 13px; color: var(--fg-muted); white-space: nowrap; }
+  #result-count {
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--c-teal); white-space: nowrap;
+    text-shadow: 0 0 12px rgba(27,255,195,.45);
+  }
 
   #content { flex: 1; overflow-y: auto; padding: 26px 32px 60px; scroll-behavior: smooth; }
+  #content::-webkit-scrollbar { width: 10px; }
+  #content::-webkit-scrollbar-thumb { background: rgba(120,180,255,.18); border-radius: 5px; }
+  #content::-webkit-scrollbar-thumb:hover { background: rgba(0,224,255,.35); }
 
-  .section-heading { margin: 4px 0 18px; }
-  .section-heading h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+  .section-heading { margin: 4px 0 20px; }
+  .section-heading h2 {
+    margin: 0;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 1.7em; font-weight: 900;
+    letter-spacing: 3px; text-transform: uppercase;
+    background: var(--holo); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: holo-text 11s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(0,224,255,.45)) drop-shadow(0 0 22px rgba(199,75,255,.3));
+  }
   .section-heading .crumb {
-    font-size: 12px; color: var(--accent-deep); font-weight: 600;
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 11px; color: var(--c-teal); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 6px;
+    text-shadow: 0 0 12px rgba(27,255,195,.4);
   }
 
+  /* a panel whose BORDER is the moving spectrum, with a dark metallic fill and
+     a soft chromatic glow. The signature surface of the whole UI. */
   .group {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
+    position: relative;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background:
+      var(--panel-grad) padding-box,
+      var(--holo) border-box;
+    background-size: 100% 100%, 300% 300%;
+    background-position: 0 0, 0 50%;
+    animation: holo-border 12s linear infinite;
+    box-shadow:
+      0 0 12px rgba(0,224,255,.28),
+      0 0 34px rgba(199,75,255,.22),
+      0 0 70px rgba(255,43,214,.1),
+      inset 0 0 20px rgba(0,224,255,.06),
+      inset 0 1px 0 rgba(255,255,255,.06);
+    margin-bottom: 22px;
     overflow: hidden;
   }
   .group > h3 {
     margin: 0;
-    padding: 13px 20px;
-    font-size: 14.5px;
-    font-weight: 650;
-    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 1px solid var(--hairline);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .group > h3::before {
     content: "";
     width: 8px; height: 8px;
     border-radius: 2px;
-    background: var(--accent);
+    background: var(--c-cyan);
+    box-shadow: 0 0 10px var(--c-cyan);
     display: inline-block;
     flex: none;
   }
   .group-note {
-    padding: 12px 20px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--fg-muted);
-    background: var(--accent-soft);
-    border-bottom: 1px solid var(--border);
+    padding: 13px 20px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #dbe8f5;
+    background: linear-gradient(160deg, rgba(255,255,255,.03), transparent);
+    border-bottom: 1px solid var(--hairline);
+    border-left: 4px solid var(--c-cyan);
+    box-shadow: inset 0 0 22px rgba(22,208,255,.06);
   }
   .entry {
     display: grid;
     grid-template-columns: minmax(280px, 46%) 1fr;
     gap: 4px 22px;
     padding: 10px 20px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid rgba(120,180,255,.08);
     align-items: baseline;
     position: relative;
+    transition: background .2s ease, box-shadow .2s ease;
   }
   .entry:last-child { border-bottom: none; }
-  .entry:hover { background: var(--accent-soft); }
+  .entry:hover {
+    background: rgba(122,90,255,.12);
+    box-shadow: inset 0 0 18px rgba(22,208,255,.1);
+  }
   .entry .cmd {
     font-size: 13px;
-    color: var(--cmd-fg);
-    background: var(--cmd-bg);
-    border: 1px solid var(--border);
+    color: var(--c-teal);
+    background: rgba(8,11,17,.72);
+    border: 1px solid rgba(27,255,195,.18);
     border-radius: 7px;
-    padding: 6px 10px;
+    padding: 7px 10px;
     word-break: break-word;
-    line-height: 1.45;
+    line-height: 1.5;
+    text-shadow: 0 0 10px rgba(27,255,195,.28);
   }
-  .entry .cmd .prompt { color: var(--prompt-fg); font-weight: 600; }
-  .entry .desc { font-size: 13.5px; color: var(--fg-muted); line-height: 1.5; padding-top: 4px; }
+  .entry .cmd .prompt {
+    color: var(--warn); font-weight: 700;
+    text-shadow: 0 0 10px rgba(255,182,56,.45);
+  }
+  .entry .desc {
+    font-size: 12.5px; color: var(--muted); line-height: 1.7;
+    letter-spacing: .3px; padding-top: 5px;
+  }
   .entry .copy {
     position: absolute;
     top: 8px; right: 10px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--fg-muted);
+    border: 1px solid var(--warn);
+    background: transparent;
+    color: var(--warn);
     border-radius: 6px;
+    font-family: inherit;
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     cursor: pointer;
     opacity: 0;
-    transition: opacity .12s ease;
-    font-family: inherit;
+    transition: opacity .15s ease, background .2s ease, box-shadow .2s ease;
   }
   .entry:hover .copy { opacity: 1; }
-  .entry .copy:hover { color: var(--accent-deep); border-color: var(--accent); }
-  .entry .copy.done { color: #16a34a; border-color: #16a34a; opacity: 1; }
+  .entry .copy:hover { background: rgba(255,182,56,.15); box-shadow: 0 0 12px rgba(255,182,56,.45); }
+  .entry .copy.done {
+    color: #04070a; border-color: transparent; opacity: 1;
+    background: linear-gradient(120deg, var(--c-teal), var(--c-lime));
+    box-shadow: 0 0 18px rgba(43,255,158,.5);
+  }
 
-  mark { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark {
+    background: linear-gradient(120deg, var(--c-magenta), var(--c-violet));
+    color: #fff; -webkit-text-fill-color: #fff;
+    border-radius: 3px; padding: 0 2px;
+    box-shadow: 0 0 12px rgba(255,43,214,.45);
+  }
 
   .placeholder-card {
     max-width: 560px;
     margin: 60px auto;
     text-align: center;
-    background: var(--panel);
-    border: 1px dashed var(--border);
+    border: 2px dashed rgba(120,180,255,.28);
     border-radius: 16px;
     padding: 48px 40px;
+    background: var(--panel-grad);
+    box-shadow: 0 0 30px rgba(199,75,255,.14), inset 0 0 30px rgba(0,224,255,.05);
   }
-  .placeholder-card .big { font-size: 44px; margin-bottom: 12px; }
-  .placeholder-card h2 { margin: 0 0 10px; font-size: 20px; }
-  .placeholder-card p { color: var(--fg-muted); font-size: 14px; line-height: 1.6; margin: 0; }
+  .placeholder-card .big { font-size: 44px; margin-bottom: 14px; }
+  .placeholder-card h2 {
+    margin: 0 0 12px;
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 1.15em; font-weight: 900;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    background: var(--holo); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: holo-text 11s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(0,224,255,.4));
+  }
+  .placeholder-card p { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0; }
   .placeholder-card code {
-    background: var(--cmd-bg); border: 1px solid var(--border);
+    background: rgba(8,11,17,.72); border: 1px solid rgba(27,255,195,.18);
+    color: var(--c-teal);
     border-radius: 5px; padding: 1px 6px; font-size: 12.5px;
   }
 
   #no-results {
     text-align: center;
-    color: var(--fg-muted);
+    color: var(--muted);
     padding: 70px 20px;
     font-size: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
     display: none;
   }
 
@@ -327,18 +513,24 @@
 
   /* Search mode: show every matched section stacked */
   body.searching .section-heading.search-context {
-    margin-top: 30px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
   }
 
   @media (max-width: 860px) {
     body { flex-direction: column; overflow: auto; }
-    #sidebar { width: 100%; min-width: 0; height: auto; }
+    #sidebar {
+      width: 100%; min-width: 0; height: auto;
+      border-right-width: 0; border-bottom-width: 2px;
+      box-shadow: 0 2px 18px rgba(0,224,255,.16);
+    }
     nav { max-height: 240px; }
     #main { height: auto; }
-    #content { overflow: visible; }
+    #content { overflow: visible; padding: 20px 16px 50px; }
+    #topbar { padding: 12px 16px; }
     .entry { grid-template-columns: 1fr; }
+    .entry .copy { opacity: 1; }
   }
 </style>
 </head>
