@@ -1,0 +1,42 @@
+  <div class="brand">
+    <h1><span class="logo">⌘</span> Tech Docs</h1>
+    <div class="sub">Last Updated: <time id="last-updated">…</time></div>
+    <script>
+      // Filled from /last-updated.json, which bin/techdocs-last-updated.sh keeps
+      // at the newest change to the site (pages, data, notes). Shown in Central
+      // time so an evening update doesn't read as the next day.
+      fetch('/last-updated.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var when = d && new Date(d.updated);
+          if (!when || isNaN(when)) return;
+          var el = document.getElementById('last-updated');
+          el.dateTime = when.toISOString();
+          el.textContent = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric'
+          }).format(when);
+          el.title = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Chicago', dateStyle: 'full', timeStyle: 'short'
+          }).format(when);
+        })
+        .catch(function () {});
+    </script>
+  </div>
+
+  <div class="device-tabs">
+    <%- devices.each_with_index do |dev, i| -%>
+    <%- if page == :home -%>
+    <button class="device-tab<%= ' active' if i.zero? %>" data-device="<%= h dev['id'] %>">
+      <%= h dev['name'].split(' ').first %>
+      <%- if dev['placeholder'] -%><span class="soon">soon</span><%- end -%>
+    </button>
+    <%- else -%>
+    <a class="device-tab" href="/#<%= h dev['id'] %>">
+      <%= h dev['name'].split(' ').first %>
+      <%- if dev['placeholder'] -%><span class="soon">soon</span><%- end -%>
+    </a>
+    <%- end -%>
+    <%- end -%>
+    <a class="device-tab device-tab-link<%= ' active' if page == :notes %>" href="/notes"<%= ' aria-current="page"' if page == :notes %>>Notes</a>
+  </div>
+

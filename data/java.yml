@@ -1,0 +1,212 @@
+---
+id: java
+name: "Java"
+order: 4
+tagline: "Language & syntax reference"
+sections:
+  - id: data-types
+    title: "Data Types"
+    groups:
+      - title: "Primitive Data Types"
+        note: "Java's eight primitive types, plus the String reference type that's used just as often. Click any type for its size, range, and default value."
+        entries:
+          - cmd: "byte"
+            desc: "8-bit signed integer. Used when memory storage is a concern, since it only takes up 8 bits."
+            expand: true
+            meta:
+              - { label: "Size", value: "8 bits" }
+              - { label: "Range", value: "-128 to 127" }
+              - { label: "Default", value: "0" }
+          - cmd: "short"
+            desc: "16-bit signed integer. Saves memory compared to int when you need a larger range than byte."
+            expand: true
+            meta:
+              - { label: "Size", value: "16 bits" }
+              - { label: "Range", value: "-32,768 to 32,767" }
+              - { label: "Default", value: "0" }
+          - cmd: "int"
+            desc: "32-bit signed integer. The default data type for integral values."
+            expand: true
+            meta:
+              - { label: "Size", value: "32 bits" }
+              - { label: "Range", value: "−2,147,483,648 to 2,147,483,647" }
+              - { label: "Default", value: "0" }
+          - cmd: "long"
+            desc: "64-bit signed integer. Used when a wider range than int is needed."
+            expand: true
+            meta:
+              - { label: "Size", value: "64 bits" }
+              - { label: "Range", value: "−9,223,372,036,854,775,808 to 9,223,372,036,854,775,807" }
+              - { label: "Default", value: "0L" }
+          - cmd: "float"
+            desc: "Single-precision 32-bit floating point. Used mainly for saving memory in large arrays of floating point numbers."
+            expand: true
+            meta:
+              - { label: "Size", value: "32 bits" }
+              - { label: "Range", value: "Approximately ±3.40282347E+38F (6-7 significant decimal digits)" }
+              - { label: "Default", value: "0.0f" }
+          - cmd: "double"
+            desc: "Double-precision 64-bit IEEE floating point. The default data type for decimal values."
+            expand: true
+            meta:
+              - { label: "Size", value: "64 bits" }
+              - { label: "Range", value: "Approximately ±1.79769313486231570E+308 (15 significant decimal digits)" }
+              - { label: "Default", value: "0.0d" }
+          - cmd: "char"
+            desc: "A single 16-bit Unicode character."
+            expand: true
+            meta:
+              - { label: "Size", value: "16 bits" }
+              - { label: "Range", value: "Any single keyboard character" }
+              - { label: "Default", value: "'\\u0000'" }
+          - cmd: "boolean"
+            desc: "Represents one bit of information, but its \"size\" is not precisely defined by the JVM spec."
+            expand: true
+            meta:
+              - { label: "Size", value: "1 bit (JVM-dependent)" }
+              - { label: "Range", value: "true or false" }
+              - { label: "Default", value: "false" }
+          - cmd: "String"
+            desc: "Used to store text values. Not a primitive — it's a reference type, backed by a char array."
+            expand: true
+            meta:
+              - { label: "Size", value: "Uses memory as required" }
+              - { label: "Range", value: "Any sequence of characters" }
+              - { label: "Default", value: "null" }
+
+  - id: operators
+    title: "Operators"
+    groups:
+      - title: "Arithmetic Operators"
+        note: "Operate on numeric values. + also doubles as the String concatenation operator."
+        entries:
+          - cmd: "+"
+            desc: "Addition operator — adds numeric values, or concatenates String values."
+            expand: true
+            examples:
+              - { code: "5 + 3", result: "8" }
+              - { code: "\"Hello \" + \"World\"", result: "\"Hello World\"", note: "Same operator, but concatenates instead of adding when either operand is a String." }
+          - cmd: "-"
+            desc: "Subtraction operator — subtracts the right operand from the left."
+            expand: true
+            examples:
+              - { code: "10 - 4", result: "6" }
+          - cmd: "*"
+            desc: "Multiplication operator — multiplies two numbers."
+            expand: true
+            examples:
+              - { code: "7 * 2", result: "14" }
+          - cmd: "/"
+            desc: "Division operator — divides the left operand by the right."
+            expand: true
+            examples:
+              - { code: "20 / 4", result: "5", note: "An operation between two integers always results in an integer (integer division truncates)." }
+              - { code: "21 / 4.0", result: "5.25", note: "When at least one operand has a decimal point, the result is a decimal." }
+          - cmd: "%"
+            desc: "Modulus operator — returns the remainder of a division."
+            expand: true
+            examples:
+              - { code: "10 % 3", result: "1" }
+
+      - title: "Increment / Decrement Operators"
+        note: "Pre- and post- forms differ in when the variable's value is read versus updated."
+        entries:
+          - cmd: "++"
+            desc: "Increment operator — increases the value of a variable by 1."
+            expand: true
+            examples:
+              - { code: "int number = 5; int x = number++;", result: "number is 6, x is 5", note: "Post-increment: the old value is used/assigned first, then the variable is incremented." }
+              - { code: "int number = 5; int x = ++number;", result: "number is 6, x is 6", note: "Pre-increment: the variable is incremented first, then the new value is used/assigned." }
+          - cmd: "--"
+            desc: "Decrement operator — decreases the value of a variable by 1."
+            expand: true
+            examples:
+              - { code: "int number = 5; int x = number--;", result: "number is 4, x is 5", note: "Post-decrement: the old value is used/assigned first, then the variable is decremented." }
+              - { code: "int number = 5; int x = --number;", result: "number is 4, x is 4", note: "Pre-decrement: the variable is decremented first, then the new value is used/assigned." }
+
+      - title: "Assignment Operators"
+        note: "Each compound assignment operator is shorthand for \"apply the operator, then assign back to the left operand.\""
+        entries:
+          - cmd: "="
+            desc: "Assignment operator — assigns a value to a variable."
+            expand: true
+            examples:
+              - { code: "int number = 10;", result: "number is 10" }
+          - cmd: "+="
+            desc: "Addition assignment operator — adds the right operand to the left, and assigns the result to the left operand."
+            expand: true
+            examples:
+              - { code: "int number = 5; number += 3;", result: "8", note: "Same as writing: number = number + 3;" }
+          - cmd: "-="
+            desc: "Subtraction assignment operator — subtracts the right operand from the left, and assigns the result to the left operand."
+            expand: true
+            examples:
+              - { code: "int number = 5; number -= 2;", result: "3", note: "Same as writing: number = number - 2;" }
+          - cmd: "*="
+            desc: "Multiplication assignment operator — multiplies the left operand by the right, and assigns the result to the left operand."
+            expand: true
+            examples:
+              - { code: "int number = 5; number *= 2;", result: "10", note: "Same as writing: number = number * 2;" }
+          - cmd: "/="
+            desc: "Division assignment operator — divides the left operand by the right, and assigns the result to the left operand."
+            expand: true
+            examples:
+              - { code: "int number = 5; number /= 2;", result: "2", note: "Same as writing: number = number / 2; (integer division truncates)" }
+          - cmd: "%="
+            desc: "Modulus assignment operator — takes the modulus of the two operands, and assigns the result to the left operand."
+            expand: true
+            examples:
+              - { code: "int number = 5; number %= 3;", result: "2", note: "Same as writing: number = number % 3;" }
+
+      - title: "Relational Operators"
+        note: "Compare two operands and always return a boolean value."
+        entries:
+          - cmd: "=="
+            desc: "Equal to operator — checks if the values of two operands are equal."
+            expand: true
+            examples:
+              - { code: "5 == 5", result: "true" }
+          - cmd: "!="
+            desc: "Not equal to operator — checks if the values of two operands are not equal."
+            expand: true
+            examples:
+              - { code: "5 != 3", result: "true" }
+          - cmd: ">"
+            desc: "Greater than operator — checks if the left operand is greater than the right."
+            expand: true
+            examples:
+              - { code: "6 > 4", result: "true" }
+          - cmd: "<"
+            desc: "Less than operator — checks if the left operand is less than the right."
+            expand: true
+            examples:
+              - { code: "3 < 5", result: "true" }
+          - cmd: ">="
+            desc: "Greater than or equal to operator — checks if the left operand is greater than or equal to the right."
+            expand: true
+            examples:
+              - { code: "7 >= 7", result: "true" }
+          - cmd: "<="
+            desc: "Less than or equal to operator — checks if the left operand is less than or equal to the right."
+            expand: true
+            examples:
+              - { code: "8 <= 10", result: "true" }
+
+      - title: "Logical Operators"
+        note: "Combine or invert boolean expressions."
+        entries:
+          - cmd: "&&"
+            desc: "Logical AND operator — returns true only if both operands are true."
+            expand: true
+            examples:
+              - { code: "(5 > 3) && (8 > 5)", result: "true" }
+          - cmd: "||"
+            desc: "Logical OR operator — returns true if either operand is true."
+            expand: true
+            examples:
+              - { code: "(5 > 8) || (8 > 5)", result: "true" }
+          - cmd: "!"
+            desc: "Logical NOT operator — reverses the logical state of its operand."
+            expand: true
+            examples:
+              - { code: "!(5 > 3)", result: "false" }

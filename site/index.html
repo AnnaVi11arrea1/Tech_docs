@@ -159,11 +159,14 @@
 
   .device-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 14px 16px 10px;
   }
   .device-tab {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 70px;
+    white-space: nowrap;
     color: var(--ink);
     border: 1px solid rgba(120,180,255,.25);
     background: linear-gradient(160deg, rgba(20,28,38,.7), rgba(10,14,20,.7));
@@ -205,6 +208,37 @@
   }
 
   nav { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
+
+  /* ---- Media Vault link pinned to the sidebar bottom --------------------- */
+  .side-links {
+    flex: none;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--hairline);
+  }
+  .side-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid rgba(120,180,255,.25);
+    border-radius: 10px;
+    background: linear-gradient(160deg, rgba(20,28,38,.7), rgba(10,14,20,.7));
+    color: var(--ink);
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    text-decoration: none;
+    transition: all .25s ease;
+  }
+  .side-link svg { flex: none; color: var(--c-cyan); }
+  .side-link .lock { margin-left: auto; font-size: 11px; opacity: .6; }
+  .side-link:hover, .side-link:focus-visible {
+    border-color: transparent;
+    background: var(--panel-grad) padding-box, var(--holo) border-box;
+    background-size: 100% 100%, 300% 300%;
+    animation: holo-border 6s linear infinite;
+    box-shadow: 0 0 18px rgba(120,120,255,.35);
+    outline: none;
+  }
   nav::-webkit-scrollbar { width: 8px; }
   nav::-webkit-scrollbar-thumb { background: rgba(120,180,255,.18); border-radius: 4px; }
   nav::-webkit-scrollbar-thumb:hover { background: rgba(0,224,255,.35); }
@@ -265,8 +299,26 @@
     box-shadow: 0 0 10px rgba(0,224,255,.25);
   }
 
-  /* ---- Main column ------------------------------------------------------- */
+  /* ---- Notes link styled like the device buttons ------------------------ */
+  a.device-tab {
+    display: inline-flex; align-items: center; justify-content: center;
+    text-align: center; text-decoration: none;
+  }
+  .device-tab:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+
+  /* ---- Shared layout + sidebar on small screens -------------------------- */
   #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; position: relative; z-index: 1; }
+  @media (max-width: 860px) {
+    body { flex-direction: column; overflow: auto; }
+    #sidebar {
+      width: 100%; min-width: 0; height: auto;
+      border-right-width: 0; border-bottom-width: 2px;
+      box-shadow: 0 2px 18px rgba(0,224,255,.16);
+    }
+    nav { max-height: 240px; }
+  }
+
+  /* ---- Main column ------------------------------------------------------- */
 
   #topbar {
     display: flex;
@@ -454,6 +506,59 @@
     box-shadow: 0 0 18px rgba(43,255,158,.5);
   }
 
+  /* ---- Expandable entries (glossary-style boxes: Jetson / Java) ----------- */
+  .entry.expandable { display: block; padding: 0; cursor: default; }
+  .entry.expandable > summary {
+    display: flex; align-items: baseline; gap: 14px;
+    padding: 10px 70px 10px 20px;
+    cursor: pointer; list-style: none;
+  }
+  .entry.expandable > summary::-webkit-details-marker { display: none; }
+  .entry.expandable > summary::marker { content: ""; }
+  .entry.expandable .chevron {
+    flex: none; color: var(--muted); width: 10px;
+    transition: transform .15s ease, color .15s ease;
+  }
+  .entry.expandable[open] .chevron {
+    transform: rotate(90deg); color: var(--c-cyan);
+    filter: drop-shadow(0 0 6px rgba(0,224,255,.6));
+  }
+  .entry.expandable > summary .cmd { flex: none; }
+  .entry.expandable > summary .desc { padding-top: 0; }
+  .entry.expandable .entry-body {
+    padding: 12px 20px 16px 44px;
+    border-top: 1px dashed var(--hairline);
+    margin-top: 2px;
+  }
+  .meta-grid {
+    display: grid; grid-template-columns: max-content 1fr;
+    gap: 6px 16px; font-size: 13px; margin-bottom: 10px;
+  }
+  .meta-grid .meta-label {
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    color: var(--c-violet); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 1.2px; padding-top: 3px;
+  }
+  .meta-grid .meta-value { color: var(--ink); line-height: 1.6; }
+  .examples { display: flex; flex-direction: column; gap: 8px; }
+  .example {
+    position: relative;
+    border: 1px solid rgba(27,255,195,.18);
+    border-radius: 8px;
+    padding: 9px 60px 9px 12px;
+    background: rgba(8,11,17,.72);
+  }
+  .example .code {
+    display: block; font-size: 12.5px;
+    color: var(--c-teal); white-space: pre-wrap; word-break: break-word;
+    text-shadow: 0 0 10px rgba(27,255,195,.28);
+  }
+  .example .result { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .example .result b { color: var(--c-cyan); font-weight: 600; }
+  .example .note { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; opacity: .85; }
+  .example .copy { top: 7px; }
+  .example:hover .copy { opacity: 1; }
+
   mark {
     background: linear-gradient(120deg, var(--c-magenta), var(--c-violet));
     color: #fff; -webkit-text-fill-color: #fff;
@@ -510,13 +615,6 @@
   }
 
   @media (max-width: 860px) {
-    body { flex-direction: column; overflow: auto; }
-    #sidebar {
-      width: 100%; min-width: 0; height: auto;
-      border-right-width: 0; border-bottom-width: 2px;
-      box-shadow: 0 2px 18px rgba(0,224,255,.16);
-    }
-    nav { max-height: 240px; }
     #main { height: auto; }
     #content { overflow: visible; padding: 20px 16px 50px; }
     #topbar { padding: 12px 16px; }
@@ -530,7 +628,27 @@
 <aside id="sidebar">
   <div class="brand">
     <h1><span class="logo">⌘</span> Tech Docs</h1>
-    <div class="sub">Network command reference · 555 commands</div>
+    <div class="sub">Last Updated: <time id="last-updated">…</time></div>
+    <script>
+      // Filled from /last-updated.json, which bin/techdocs-last-updated.sh keeps
+      // at the newest change to the site (pages, data, notes). Shown in Central
+      // time so an evening update doesn't read as the next day.
+      fetch('/last-updated.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var when = d && new Date(d.updated);
+          if (!when || isNaN(when)) return;
+          var el = document.getElementById('last-updated');
+          el.dateTime = when.toISOString();
+          el.textContent = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric'
+          }).format(when);
+          el.title = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Chicago', dateStyle: 'full', timeStyle: 'short'
+          }).format(when);
+        })
+        .catch(function () {});
+    </script>
   </div>
 
   <div class="device-tabs">
@@ -543,6 +661,13 @@
     <button class="device-tab" data-device="iot">
       IoT
 <span class="soon">soon</span>    </button>
+    <button class="device-tab" data-device="jetson">
+      Jetson
+    </button>
+    <button class="device-tab" data-device="java">
+      Java
+    </button>
+    <a class="device-tab device-tab-link" href="/notes">Notes</a>
   </div>
 
   <nav>
@@ -619,7 +744,37 @@
     <div class="nav-group hidden" data-device="iot">
       <div class="nav-label">Embedded &amp; IoT device reference</div>
     </div>
+    <div class="nav-group hidden" data-device="jetson">
+      <div class="nav-label">Edge AI device reference — Jetson Orin Nano</div>
+      <button class="nav-item active" data-target="jetson-memory">
+        <span>Memory &amp; Swap</span>
+        <span class="count">3</span>
+      </button>
+      <button class="nav-item" data-target="jetson-ollama-benchmark">
+        <span>Ollama Benchmarking</span>
+        <span class="count">4</span>
+      </button>
+    </div>
+    <div class="nav-group hidden" data-device="java">
+      <div class="nav-label">Language &amp; syntax reference</div>
+      <button class="nav-item active" data-target="java-data-types">
+        <span>Data Types</span>
+        <span class="count">9</span>
+      </button>
+      <button class="nav-item" data-target="java-operators">
+        <span>Operators</span>
+        <span class="count">22</span>
+      </button>
+    </div>
   </nav>
+
+  <div class="side-links">
+    <a class="side-link" href="/vault/">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      Media Vault
+      <span class="lock" title="Login required">🔒</span>
+    </a>
+  </div>
 </aside>
 
 <div id="main">
@@ -3737,6 +3892,672 @@
         <p>This reference hasn&#39;t been written yet. To add content, copy the structure of data/cisco.yml into this file, remove the &#39;placeholder&#39; keys, and run: ruby generate.rb</p>
       </div>
     </div>
+    <div class="device-panel hidden" data-device="jetson">
+      <section class="doc-section" id="jetson-memory">
+        <div class="section-heading">
+          <div class="crumb">Jetson Nano</div>
+          <h2>Memory &amp; Swap</h2>
+        </div>
+        <div class="group">
+          <h3>Swap File Setup</h3>
+          <div class="group-note">On a Jetson/Tegra box, CPU and GPU share the same physical RAM pool — a GPU-heavy workload can exhaust system memory even though it looks like only the GPU should be under pressure. Without swap, the kernel&#39;s OOM killer has no cushion and immediately kills a process once RAM fills up.</div>
+          <details class="entry expandable" data-search="add a swap file create and enable a swap file so memory pressure degrades gracefully instead of triggering an instant oom-kill. swap file setup memory &amp; swap sudo fallocate -l 16g /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo &#39;/swapfile none swap sw 0 0&#39; | sudo tee -a /etc/fstab the fstab line needs all six fields, including the &#39;swap&#39; fstype column. &quot;/swapfile none sw 0 0&quot; (missing &#39;swap&#39;) looks right but silently fails to persist across a reboot.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Add a swap file"><span class="cmd-text">Add a swap file</span></span>
+              <span class="desc">Create and enable a swap file so memory pressure degrades gracefully instead of triggering an instant OOM-kill.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="sudo fallocate -l 16G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo &#39;/swapfile none swap sw 0 0&#39; | sudo tee -a /etc/fstab">sudo fallocate -l 16G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo &#39;/swapfile none swap sw 0 0&#39; | sudo tee -a /etc/fstab</span>
+<div class="note">The fstab line needs all six fields, including the &#39;swap&#39; fstype column. &quot;/swapfile none sw 0 0&quot; (missing &#39;swap&#39;) looks right but silently fails to persist across a reboot.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="lower swappiness tell the kernel to prefer keeping data in ram and only reach for swap under real memory pressure, rather than swapping proactively. swap file setup memory &amp; swap echo &#39;vm.swappiness=10&#39; | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl vm.swappiness=10">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Lower swappiness"><span class="cmd-text">Lower swappiness</span></span>
+              <span class="desc">Tell the kernel to prefer keeping data in RAM and only reach for swap under real memory pressure, rather than swapping proactively.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="echo &#39;vm.swappiness=10&#39; | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl vm.swappiness=10">echo &#39;vm.swappiness=10&#39; | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl vm.swappiness=10</span>
+                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="check swap status confirm swap is actually active, how much is in use, and that the swappiness setting took. swap file setup memory &amp; swap free -h
+swapon --show
+cat /proc/sys/vm/swappiness">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Check swap status"><span class="cmd-text">Check swap status</span></span>
+              <span class="desc">Confirm swap is actually active, how much is in use, and that the swappiness setting took.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="free -h
+swapon --show
+cat /proc/sys/vm/swappiness">free -h
+swapon --show
+cat /proc/sys/vm/swappiness</span>
+                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="doc-section hidden" id="jetson-ollama-benchmark">
+        <div class="section-heading">
+          <div class="crumb">Jetson Nano</div>
+          <h2>Ollama Benchmarking</h2>
+        </div>
+        <div class="group">
+          <h3>Quantization Benchmark (Orin Nano)</h3>
+          <div class="group-note">Comparing Ollama quantization levels (Q2/Q4/Q5/Q8) across qwen2.5, qwen3.5, llama3.2, and mistral — 12 of 13 planned model:quant combos completed, tested via a two-part quiz task built from the OSI networking model as source material. Full visual dashboard: techdocs.annavillarreal.com/orin-nano-benchmark-viz.html</div>
+          <details class="entry expandable" data-search="accuracy by model &amp; quant qwen2.5:3b-instruct was the clear winner — 100% accurate at every quant level tested, including the lowest (q4_k_m). llama3.2 degrades sharply at q2_k but is stable at 90% from q4_k_m up. mistral is inconsistent, with no clean trend against quant size. quantization benchmark (orin nano) ollama benchmarking qwen2.5:3b-instruct · q4_k_m 100% qwen2.5:3b-instruct · q5_k_m 100% qwen2.5:3b-instruct · q8_0 100% qwen3.5:2b · q4_k_m 0% (empty output) qwen3.5:2b · q8_0 0% (empty output) llama3.2:3b-instruct · q2_k 40% llama3.2:3b-instruct · q4_k_m 90% llama3.2:3b-instruct · q5_k_m 90% llama3.2:3b-instruct · q8_0 90% mistral:7b-instruct · q2_k 80% mistral:7b-instruct · q4_k_m 100% mistral:7b-instruct · q5_k_m 80%">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Accuracy by model &amp; quant"><span class="cmd-text">Accuracy by model &amp; quant</span></span>
+              <span class="desc">qwen2.5:3b-instruct was the clear winner — 100% accurate at every quant level tested, including the lowest (q4_K_M). llama3.2 degrades sharply at q2_K but is stable at 90% from q4_K_M up. mistral is inconsistent, with no clean trend against quant size.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">qwen2.5:3b-instruct · q4_K_M</span><span class="meta-value">100%</span>
+                <span class="meta-label">qwen2.5:3b-instruct · q5_K_M</span><span class="meta-value">100%</span>
+                <span class="meta-label">qwen2.5:3b-instruct · q8_0</span><span class="meta-value">100%</span>
+                <span class="meta-label">qwen3.5:2b · q4_K_M</span><span class="meta-value">0% (empty output)</span>
+                <span class="meta-label">qwen3.5:2b · q8_0</span><span class="meta-value">0% (empty output)</span>
+                <span class="meta-label">llama3.2:3b-instruct · q2_K</span><span class="meta-value">40%</span>
+                <span class="meta-label">llama3.2:3b-instruct · q4_K_M</span><span class="meta-value">90%</span>
+                <span class="meta-label">llama3.2:3b-instruct · q5_K_M</span><span class="meta-value">90%</span>
+                <span class="meta-label">llama3.2:3b-instruct · q8_0</span><span class="meta-value">90%</span>
+                <span class="meta-label">mistral:7b-instruct · q2_K</span><span class="meta-value">80%</span>
+                <span class="meta-label">mistral:7b-instruct · q4_K_M</span><span class="meta-value">100%</span>
+                <span class="meta-label">mistral:7b-instruct · q5_K_M</span><span class="meta-value">80%</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="format compliance (10x10 json quiz) only 1 of 12 runs produced a fully valid 10-question x 10-option json quiz: qwen2.5:3b-instruct-q8_0. most other failures were mid-generation truncations — a larger num_predict/context budget is probably the biggest lever for cleaner structured output, independent of quantization. quantization benchmark (orin nano) ollama benchmarking qwen2.5:3b-instruct · q8_0 perfect — fully valid json qwen2.5:3b-instruct · q5_k_m right question count, but some options were filler (&quot;all/none of the above&quot;) qwen2.5:3b-instruct · q4_k_m a stray extra brace made the json invalid llama3.2:3b-instruct · q2_k collapsed into invalid syntax — a mixed array/assignment instead of a json dict llama3.2:3b-instruct · q4_k_m over-generated — 13 questions instead of 10 llama3.2:3b-instruct · q5_k_m cut off mid-generation llama3.2:3b-instruct · q8_0 valid json, but every question was missing the required answer field mistral:7b-instruct (all quants) ignored the &quot;10 options per question&quot; instruction, generating 4-5 options instead; q4_k_m was also truncated mid-generation">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Format compliance (10x10 JSON quiz)"><span class="cmd-text">Format compliance (10x10 JSON quiz)</span></span>
+              <span class="desc">Only 1 of 12 runs produced a fully valid 10-question x 10-option JSON quiz: qwen2.5:3b-instruct-q8_0. Most other failures were mid-generation truncations — a larger num_predict/context budget is probably the biggest lever for cleaner structured output, independent of quantization.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">qwen2.5:3b-instruct · q8_0</span><span class="meta-value">Perfect — fully valid JSON</span>
+                <span class="meta-label">qwen2.5:3b-instruct · q5_K_M</span><span class="meta-value">Right question count, but some options were filler (&quot;All/None of the above&quot;)</span>
+                <span class="meta-label">qwen2.5:3b-instruct · q4_K_M</span><span class="meta-value">A stray extra brace made the JSON invalid</span>
+                <span class="meta-label">llama3.2:3b-instruct · q2_K</span><span class="meta-value">Collapsed into invalid syntax — a mixed array/assignment instead of a JSON dict</span>
+                <span class="meta-label">llama3.2:3b-instruct · q4_K_M</span><span class="meta-value">Over-generated — 13 questions instead of 10</span>
+                <span class="meta-label">llama3.2:3b-instruct · q5_K_M</span><span class="meta-value">Cut off mid-generation</span>
+                <span class="meta-label">llama3.2:3b-instruct · q8_0</span><span class="meta-value">Valid JSON, but every question was missing the required answer field</span>
+                <span class="meta-label">mistral:7b-instruct (all quants)</span><span class="meta-value">Ignored the &quot;10 options per question&quot; instruction, generating 4-5 options instead; q4_K_M was also truncated mid-generation</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="known quirks two model:quant combos behaved unusually enough to exclude from the accuracy comparison entirely. quantization benchmark (orin nano) ollama benchmarking qwen2.5:3b-instruct · q2_k pure gibberish on any prompt, even trivial arithmetic (&quot;what is 2+2?&quot;). survived a clean re-pull, ruling out a corrupted download — points to a kernel-level incompatibility between q2_k quantization and the qwen2 architecture on this jetson&#39;s custom-built jetpack 6 cuda backend, not a real quantization-quality data point. qwen3.5:2b · both quants tested empty final output despite normal token throughput (15-18 tok/s) and unusually long latency (133-215s). looks like a thinking/extended-reasoning model whose reasoning tokens live in a field this harness doesn&#39;t read — not currently comparable without a larger token budget or a non-thinking prompt mode.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Known quirks"><span class="cmd-text">Known quirks</span></span>
+              <span class="desc">Two model:quant combos behaved unusually enough to exclude from the accuracy comparison entirely.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">qwen2.5:3b-instruct · q2_K</span><span class="meta-value">Pure gibberish on any prompt, even trivial arithmetic (&quot;what is 2+2?&quot;). Survived a clean re-pull, ruling out a corrupted download — points to a kernel-level incompatibility between Q2_K quantization and the Qwen2 architecture on this Jetson&#39;s custom-built JetPack 6 CUDA backend, not a real quantization-quality data point.</span>
+                <span class="meta-label">qwen3.5:2b · both quants tested</span><span class="meta-value">Empty final output despite normal token throughput (15-18 tok/s) and unusually long latency (133-215s). Looks like a thinking/extended-reasoning model whose reasoning tokens live in a field this harness doesn&#39;t read — not currently comparable without a larger token budget or a non-thinking prompt mode.</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="resource usage peak memory scaled predictably with quant size; token throughput was far more stable than memory footprint across quant levels within a model family. quantization benchmark (orin nano) ollama benchmarking peak memory roughly 3.4gb at q2_k up to 6.3gb at q5_k_m for mistral (the largest model tested). no oom events during the run. throughput fairly stable within a model family across quant levels — ~12-14 tok/s for qwen2.5/llama3.2, ~5-8 tok/s for mistral:7b. quant level affected memory footprint far more than raw generation speed on this hardware.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="Resource usage"><span class="cmd-text">Resource usage</span></span>
+              <span class="desc">Peak memory scaled predictably with quant size; token throughput was far more stable than memory footprint across quant levels within a model family.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Peak memory</span><span class="meta-value">Roughly 3.4GB at q2_K up to 6.3GB at q5_K_M for mistral (the largest model tested). No OOM events during the run.</span>
+                <span class="meta-label">Throughput</span><span class="meta-value">Fairly stable within a model family across quant levels — ~12-14 tok/s for qwen2.5/llama3.2, ~5-8 tok/s for mistral:7b. Quant level affected memory footprint far more than raw generation speed on this hardware.</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+    <div class="device-panel hidden" data-device="java">
+      <section class="doc-section" id="java-data-types">
+        <div class="section-heading">
+          <div class="crumb">Java</div>
+          <h2>Data Types</h2>
+        </div>
+        <div class="group">
+          <h3>Primitive Data Types</h3>
+          <div class="group-note">Java&#39;s eight primitive types, plus the String reference type that&#39;s used just as often. Click any type for its size, range, and default value.</div>
+          <details class="entry expandable" data-search="byte 8-bit signed integer. used when memory storage is a concern, since it only takes up 8 bits. primitive data types data types size 8 bits range -128 to 127 default 0">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="byte"><span class="cmd-text">byte</span></span>
+              <span class="desc">8-bit signed integer. Used when memory storage is a concern, since it only takes up 8 bits.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">8 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">-128 to 127</span>
+                <span class="meta-label">Default</span><span class="meta-value">0</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="short 16-bit signed integer. saves memory compared to int when you need a larger range than byte. primitive data types data types size 16 bits range -32,768 to 32,767 default 0">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="short"><span class="cmd-text">short</span></span>
+              <span class="desc">16-bit signed integer. Saves memory compared to int when you need a larger range than byte.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">16 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">-32,768 to 32,767</span>
+                <span class="meta-label">Default</span><span class="meta-value">0</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="int 32-bit signed integer. the default data type for integral values. primitive data types data types size 32 bits range −2,147,483,648 to 2,147,483,647 default 0">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="int"><span class="cmd-text">int</span></span>
+              <span class="desc">32-bit signed integer. The default data type for integral values.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">32 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">−2,147,483,648 to 2,147,483,647</span>
+                <span class="meta-label">Default</span><span class="meta-value">0</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="long 64-bit signed integer. used when a wider range than int is needed. primitive data types data types size 64 bits range −9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 default 0l">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="long"><span class="cmd-text">long</span></span>
+              <span class="desc">64-bit signed integer. Used when a wider range than int is needed.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">64 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">−9,223,372,036,854,775,808 to 9,223,372,036,854,775,807</span>
+                <span class="meta-label">Default</span><span class="meta-value">0L</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="float single-precision 32-bit floating point. used mainly for saving memory in large arrays of floating point numbers. primitive data types data types size 32 bits range approximately ±3.40282347e+38f (6-7 significant decimal digits) default 0.0f">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="float"><span class="cmd-text">float</span></span>
+              <span class="desc">Single-precision 32-bit floating point. Used mainly for saving memory in large arrays of floating point numbers.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">32 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">Approximately ±3.40282347E+38F (6-7 significant decimal digits)</span>
+                <span class="meta-label">Default</span><span class="meta-value">0.0f</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="double double-precision 64-bit ieee floating point. the default data type for decimal values. primitive data types data types size 64 bits range approximately ±1.79769313486231570e+308 (15 significant decimal digits) default 0.0d">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="double"><span class="cmd-text">double</span></span>
+              <span class="desc">Double-precision 64-bit IEEE floating point. The default data type for decimal values.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">64 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">Approximately ±1.79769313486231570E+308 (15 significant decimal digits)</span>
+                <span class="meta-label">Default</span><span class="meta-value">0.0d</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="char a single 16-bit unicode character. primitive data types data types size 16 bits range any single keyboard character default &#39;\u0000&#39;">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="char"><span class="cmd-text">char</span></span>
+              <span class="desc">A single 16-bit Unicode character.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">16 bits</span>
+                <span class="meta-label">Range</span><span class="meta-value">Any single keyboard character</span>
+                <span class="meta-label">Default</span><span class="meta-value">&#39;\u0000&#39;</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="boolean represents one bit of information, but its &quot;size&quot; is not precisely defined by the jvm spec. primitive data types data types size 1 bit (jvm-dependent) range true or false default false">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="boolean"><span class="cmd-text">boolean</span></span>
+              <span class="desc">Represents one bit of information, but its &quot;size&quot; is not precisely defined by the JVM spec.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">1 bit (JVM-dependent)</span>
+                <span class="meta-label">Range</span><span class="meta-value">true or false</span>
+                <span class="meta-label">Default</span><span class="meta-value">false</span>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="string used to store text values. not a primitive — it&#39;s a reference type, backed by a char array. primitive data types data types size uses memory as required range any sequence of characters default null">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="String"><span class="cmd-text">String</span></span>
+              <span class="desc">Used to store text values. Not a primitive — it&#39;s a reference type, backed by a char array.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="meta-grid">
+                <span class="meta-label">Size</span><span class="meta-value">Uses memory as required</span>
+                <span class="meta-label">Range</span><span class="meta-value">Any sequence of characters</span>
+                <span class="meta-label">Default</span><span class="meta-value">null</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="doc-section hidden" id="java-operators">
+        <div class="section-heading">
+          <div class="crumb">Java</div>
+          <h2>Operators</h2>
+        </div>
+        <div class="group">
+          <h3>Arithmetic Operators</h3>
+          <div class="group-note">Operate on numeric values. + also doubles as the String concatenation operator.</div>
+          <details class="entry expandable" data-search="+ addition operator — adds numeric values, or concatenates string values. arithmetic operators operators 5 + 3 8 &quot;hello &quot; + &quot;world&quot; &quot;hello world&quot; same operator, but concatenates instead of adding when either operand is a string.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="+"><span class="cmd-text">+</span></span>
+              <span class="desc">Addition operator — adds numeric values, or concatenates String values.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="5 + 3">5 + 3</span>
+<div class="result">→ <b>8</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+                <div class="example">
+                  <span class="code" data-copy="&quot;Hello &quot; + &quot;World&quot;">&quot;Hello &quot; + &quot;World&quot;</span>
+<div class="result">→ <b>&quot;Hello World&quot;</b></div><div class="note">Same operator, but concatenates instead of adding when either operand is a String.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="- subtraction operator — subtracts the right operand from the left. arithmetic operators operators 10 - 4 6">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="-"><span class="cmd-text">-</span></span>
+              <span class="desc">Subtraction operator — subtracts the right operand from the left.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="10 - 4">10 - 4</span>
+<div class="result">→ <b>6</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="* multiplication operator — multiplies two numbers. arithmetic operators operators 7 * 2 14">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="*"><span class="cmd-text">*</span></span>
+              <span class="desc">Multiplication operator — multiplies two numbers.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="7 * 2">7 * 2</span>
+<div class="result">→ <b>14</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="/ division operator — divides the left operand by the right. arithmetic operators operators 20 / 4 5 an operation between two integers always results in an integer (integer division truncates). 21 / 4.0 5.25 when at least one operand has a decimal point, the result is a decimal.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="/"><span class="cmd-text">/</span></span>
+              <span class="desc">Division operator — divides the left operand by the right.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="20 / 4">20 / 4</span>
+<div class="result">→ <b>5</b></div><div class="note">An operation between two integers always results in an integer (integer division truncates).</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+                <div class="example">
+                  <span class="code" data-copy="21 / 4.0">21 / 4.0</span>
+<div class="result">→ <b>5.25</b></div><div class="note">When at least one operand has a decimal point, the result is a decimal.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="% modulus operator — returns the remainder of a division. arithmetic operators operators 10 % 3 1">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="%"><span class="cmd-text">%</span></span>
+              <span class="desc">Modulus operator — returns the remainder of a division.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="10 % 3">10 % 3</span>
+<div class="result">→ <b>1</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="group">
+          <h3>Increment / Decrement Operators</h3>
+          <div class="group-note">Pre- and post- forms differ in when the variable&#39;s value is read versus updated.</div>
+          <details class="entry expandable" data-search="++ increment operator — increases the value of a variable by 1. increment / decrement operators operators int number = 5; int x = number++; number is 6, x is 5 post-increment: the old value is used/assigned first, then the variable is incremented. int number = 5; int x = ++number; number is 6, x is 6 pre-increment: the variable is incremented first, then the new value is used/assigned.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="++"><span class="cmd-text">++</span></span>
+              <span class="desc">Increment operator — increases the value of a variable by 1.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; int x = number++;">int number = 5; int x = number++;</span>
+<div class="result">→ <b>number is 6, x is 5</b></div><div class="note">Post-increment: the old value is used/assigned first, then the variable is incremented.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; int x = ++number;">int number = 5; int x = ++number;</span>
+<div class="result">→ <b>number is 6, x is 6</b></div><div class="note">Pre-increment: the variable is incremented first, then the new value is used/assigned.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="-- decrement operator — decreases the value of a variable by 1. increment / decrement operators operators int number = 5; int x = number--; number is 4, x is 5 post-decrement: the old value is used/assigned first, then the variable is decremented. int number = 5; int x = --number; number is 4, x is 4 pre-decrement: the variable is decremented first, then the new value is used/assigned.">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="--"><span class="cmd-text">--</span></span>
+              <span class="desc">Decrement operator — decreases the value of a variable by 1.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; int x = number--;">int number = 5; int x = number--;</span>
+<div class="result">→ <b>number is 4, x is 5</b></div><div class="note">Post-decrement: the old value is used/assigned first, then the variable is decremented.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; int x = --number;">int number = 5; int x = --number;</span>
+<div class="result">→ <b>number is 4, x is 4</b></div><div class="note">Pre-decrement: the variable is decremented first, then the new value is used/assigned.</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="group">
+          <h3>Assignment Operators</h3>
+          <div class="group-note">Each compound assignment operator is shorthand for &quot;apply the operator, then assign back to the left operand.&quot;</div>
+          <details class="entry expandable" data-search="= assignment operator — assigns a value to a variable. assignment operators operators int number = 10; number is 10">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="="><span class="cmd-text">=</span></span>
+              <span class="desc">Assignment operator — assigns a value to a variable.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 10;">int number = 10;</span>
+<div class="result">→ <b>number is 10</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="+= addition assignment operator — adds the right operand to the left, and assigns the result to the left operand. assignment operators operators int number = 5; number += 3; 8 same as writing: number = number + 3;">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="+="><span class="cmd-text">+=</span></span>
+              <span class="desc">Addition assignment operator — adds the right operand to the left, and assigns the result to the left operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; number += 3;">int number = 5; number += 3;</span>
+<div class="result">→ <b>8</b></div><div class="note">Same as writing: number = number + 3;</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="-= subtraction assignment operator — subtracts the right operand from the left, and assigns the result to the left operand. assignment operators operators int number = 5; number -= 2; 3 same as writing: number = number - 2;">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="-="><span class="cmd-text">-=</span></span>
+              <span class="desc">Subtraction assignment operator — subtracts the right operand from the left, and assigns the result to the left operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; number -= 2;">int number = 5; number -= 2;</span>
+<div class="result">→ <b>3</b></div><div class="note">Same as writing: number = number - 2;</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="*= multiplication assignment operator — multiplies the left operand by the right, and assigns the result to the left operand. assignment operators operators int number = 5; number *= 2; 10 same as writing: number = number * 2;">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="*="><span class="cmd-text">*=</span></span>
+              <span class="desc">Multiplication assignment operator — multiplies the left operand by the right, and assigns the result to the left operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; number *= 2;">int number = 5; number *= 2;</span>
+<div class="result">→ <b>10</b></div><div class="note">Same as writing: number = number * 2;</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="/= division assignment operator — divides the left operand by the right, and assigns the result to the left operand. assignment operators operators int number = 5; number /= 2; 2 same as writing: number = number / 2; (integer division truncates)">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="/="><span class="cmd-text">/=</span></span>
+              <span class="desc">Division assignment operator — divides the left operand by the right, and assigns the result to the left operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; number /= 2;">int number = 5; number /= 2;</span>
+<div class="result">→ <b>2</b></div><div class="note">Same as writing: number = number / 2; (integer division truncates)</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="%= modulus assignment operator — takes the modulus of the two operands, and assigns the result to the left operand. assignment operators operators int number = 5; number %= 3; 2 same as writing: number = number % 3;">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="%="><span class="cmd-text">%=</span></span>
+              <span class="desc">Modulus assignment operator — takes the modulus of the two operands, and assigns the result to the left operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="int number = 5; number %= 3;">int number = 5; number %= 3;</span>
+<div class="result">→ <b>2</b></div><div class="note">Same as writing: number = number % 3;</div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="group">
+          <h3>Relational Operators</h3>
+          <div class="group-note">Compare two operands and always return a boolean value.</div>
+          <details class="entry expandable" data-search="== equal to operator — checks if the values of two operands are equal. relational operators operators 5 == 5 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="=="><span class="cmd-text">==</span></span>
+              <span class="desc">Equal to operator — checks if the values of two operands are equal.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="5 == 5">5 == 5</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="!= not equal to operator — checks if the values of two operands are not equal. relational operators operators 5 != 3 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="!="><span class="cmd-text">!=</span></span>
+              <span class="desc">Not equal to operator — checks if the values of two operands are not equal.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="5 != 3">5 != 3</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="&gt; greater than operator — checks if the left operand is greater than the right. relational operators operators 6 &gt; 4 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="&gt;"><span class="cmd-text">&gt;</span></span>
+              <span class="desc">Greater than operator — checks if the left operand is greater than the right.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="6 &gt; 4">6 &gt; 4</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="&lt; less than operator — checks if the left operand is less than the right. relational operators operators 3 &lt; 5 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="&lt;"><span class="cmd-text">&lt;</span></span>
+              <span class="desc">Less than operator — checks if the left operand is less than the right.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="3 &lt; 5">3 &lt; 5</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="&gt;= greater than or equal to operator — checks if the left operand is greater than or equal to the right. relational operators operators 7 &gt;= 7 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="&gt;="><span class="cmd-text">&gt;=</span></span>
+              <span class="desc">Greater than or equal to operator — checks if the left operand is greater than or equal to the right.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="7 &gt;= 7">7 &gt;= 7</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="&lt;= less than or equal to operator — checks if the left operand is less than or equal to the right. relational operators operators 8 &lt;= 10 true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="&lt;="><span class="cmd-text">&lt;=</span></span>
+              <span class="desc">Less than or equal to operator — checks if the left operand is less than or equal to the right.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="8 &lt;= 10">8 &lt;= 10</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="group">
+          <h3>Logical Operators</h3>
+          <div class="group-note">Combine or invert boolean expressions.</div>
+          <details class="entry expandable" data-search="&amp;&amp; logical and operator — returns true only if both operands are true. logical operators operators (5 &gt; 3) &amp;&amp; (8 &gt; 5) true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="&amp;&amp;"><span class="cmd-text">&amp;&amp;</span></span>
+              <span class="desc">Logical AND operator — returns true only if both operands are true.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="(5 &gt; 3) &amp;&amp; (8 &gt; 5)">(5 &gt; 3) &amp;&amp; (8 &gt; 5)</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="|| logical or operator — returns true if either operand is true. logical operators operators (5 &gt; 8) || (8 &gt; 5) true">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="||"><span class="cmd-text">||</span></span>
+              <span class="desc">Logical OR operator — returns true if either operand is true.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="(5 &gt; 8) || (8 &gt; 5)">(5 &gt; 8) || (8 &gt; 5)</span>
+<div class="result">→ <b>true</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+          <details class="entry expandable" data-search="! logical not operator — reverses the logical state of its operand. logical operators operators !(5 &gt; 3) false">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="!"><span class="cmd-text">!</span></span>
+              <span class="desc">Logical NOT operator — reverses the logical state of its operand.</span>
+            </summary>
+            <div class="entry-body">
+              <div class="examples">
+                <div class="example">
+                  <span class="code" data-copy="!(5 &gt; 3)">!(5 &gt; 3)</span>
+<div class="result">→ <b>false</b></div>                  <button class="copy" title="Copy example">copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
     <div id="no-results">No commands match your search.</div>
   </div>
 </div>
@@ -3747,7 +4568,7 @@
   var search = document.getElementById('search');
   var resultCount = document.getElementById('result-count');
   var noResults = document.getElementById('no-results');
-  var deviceTabs = Array.prototype.slice.call(document.querySelectorAll('.device-tab'));
+  var deviceTabs = Array.prototype.slice.call(document.querySelectorAll('button.device-tab'));
   var navGroups = Array.prototype.slice.call(document.querySelectorAll('.nav-group'));
   var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.device-panel'));
@@ -3840,6 +4661,7 @@
       });
       Array.prototype.forEach.call(panel.querySelectorAll('.group, .entry'), function (el) {
         el.classList.remove('hidden');
+        if (el.tagName === 'DETAILS') el.open = false;
       });
       return;
     }
@@ -3854,6 +4676,7 @@
         Array.prototype.forEach.call(grp.querySelectorAll('.entry'), function (entry) {
           var hit = entry.dataset.search.indexOf(q) !== -1;
           entry.classList.toggle('hidden', !hit);
+          if (entry.tagName === 'DETAILS') entry.open = hit;
           if (hit) { grpMatches++; highlight(entry, raw.trim()); }
         });
         grp.classList.toggle('hidden', grpMatches === 0);
@@ -3892,7 +4715,7 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.copy');
     if (!btn) return;
-    var cmdEl = btn.parentElement.querySelector('.cmd');
+    var cmdEl = btn.parentElement.querySelector('.cmd, .code');
     var text = cmdEl.dataset.copy;
     // Strip the device prompt (e.g. "R1(config)# ") so what's pasted is runnable
     var stripped = text.replace(/^\S+(?:\([^)]*\))?[#>]\s+/, '');
@@ -3912,6 +4735,10 @@
         setTimeout(function () { btn.textContent = 'copy'; }, 1500);
       });
   });
+
+  // ---- Open a device from the URL (e.g. /#juniper from the Notes page) ----
+  var startTab = deviceTabs.filter(function (t) { return '#' + t.dataset.device === location.hash; })[0];
+  if (startTab) startTab.click();
 })();
 </script>
 </body>

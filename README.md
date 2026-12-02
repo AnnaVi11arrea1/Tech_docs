@@ -23,7 +23,7 @@ ruby -run -e httpd site -p 8080     # then browse to http://localhost:8080
 
 ## Features
 
-- **Sidebar navigation** — device tabs (Cisco / Juniper / IoT) with clickable topic sections
+- **Sidebar navigation** — device tabs (Cisco / Juniper / Jetson Nano / Java) with clickable topic sections
 - **Live search** — the bar at the top filters all commands for the active device;
   press `/` to jump to it, `Esc` to clear
 - **Copy buttons** — hover any command; copy strips the `R1(config)#` prompt so the
@@ -50,7 +50,8 @@ sections:
             desc: "What it does"
 ```
 
-To flesh out Juniper or IoT: edit `data/juniper.yml` / `data/iot.yml`, remove the
-`placeholder: true` and `placeholder_text` lines, add `sections:` following the format
-above, and rerun `ruby generate.rb`. To add a brand-new device, drop a new `.yml`
-file in `data/` — it's picked up automatically.
+To add a brand-new device, drop a new `.yml` file in `data/` — it's picked up
+automatically. For long-form reference material (concepts, benchmarks, glossary
+entries) rather than one-line commands, set `expand: true` on an entry and use
+`meta: [{label, value}, ...]` and/or `examples: [{code, result, note}, ...]`
+instead of a flat `desc` — it renders as a collapsible box instead of a single row.

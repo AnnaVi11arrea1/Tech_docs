@@ -28,6 +28,35 @@ def split_prompt(cmd)
   end
 end
 
+# Build the lowercase blob an entry is matched against while searching.
+# Expandable entries carry extra prose in meta/examples that flat
+# cmd/desc entries don't have, so it all needs folding in here too.
+def search_blob(e, grp, sec)
+  parts = [e["cmd"], e["desc"], grp["title"], sec["title"]]
+  (e["meta"] || []).each { |m| parts.push(m["label"], m["value"]) }
+  (e["examples"] || []).each { |ex| parts.push(ex["code"], ex["result"], ex["note"]) }
+  parts.compact.join(" ")
+end
+
+PARTIALS_DIR = File.join(ROOT, "partials")
+
+# Shared pieces (theme CSS, sidebar) used by every generated page, so the
+# sidebar on the Notes page can never drift from the one on the home page.
+def partial(name, locals = {})
+  src = File.read(File.join(PARTIALS_DIR, name))
+  return src unless name.end_with?(".erb")
+  ERB.new(src, trim_mode: "-").result_with_hash(locals)
+end
+
+# Only touch a page when its HTML actually changed. The sidebar's "Last
+# Updated" date comes from file modification times (bin/techdocs-last-updated.sh),
+# so rewriting identical output would make a no-op rebuild look like an update.
+def write_if_changed(path, html)
+  return false if File.exist?(path) && File.read(path) == html
+  File.write(path, html)
+  true
+end
+
 devices = Dir[File.join(DATA_DIR, "*.yml")].map { |f| YAML.load_file(f) }
 abort "No device files found in #{DATA_DIR}" if devices.empty?
 devices.sort_by! { |d| d["order"] || 99 }
@@ -41,8 +70,17 @@ html = template.result(binding)
 
 FileUtils.mkdir_p(OUT_DIR)
 out_file = File.join(OUT_DIR, "index.html")
-File.write(out_file, html)
+write_if_changed(out_file, html)
+
+# Notes page: the sidebar + page shell are generated here; the notes
+# themselves load at view time from site/notes/data/notes.json, which the
+# vault (techdocs-uploader.js) rewrites whenever a note is added or deleted.
+notes_template = ERB.new(File.read(File.join(ROOT, "notes.html.erb")), trim_mode: "-")
+notes_dir = File.join(OUT_DIR, "notes")
+FileUtils.mkdir_p(notes_dir)
+write_if_changed(File.join(notes_dir, "index.html"), notes_template.result(binding))
 
 puts "Generated #{out_file}"
+puts "Generated #{File.join(notes_dir, 'index.html')}"
 puts "  devices:  #{devices.map { |d| d['name'] }.join(', ')}"
 puts "  commands: #{command_count}"

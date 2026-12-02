@@ -1,0 +1,85 @@
+---
+id: jetson
+name: "Jetson Nano"
+order: 3
+tagline: "Edge AI device reference — Jetson Orin Nano"
+sections:
+  - id: memory
+    title: "Memory & Swap"
+    groups:
+      - title: "Swap File Setup"
+        note: "On a Jetson/Tegra box, CPU and GPU share the same physical RAM pool — a GPU-heavy workload can exhaust system memory even though it looks like only the GPU should be under pressure. Without swap, the kernel's OOM killer has no cushion and immediately kills a process once RAM fills up."
+        entries:
+          - cmd: "Add a swap file"
+            desc: "Create and enable a swap file so memory pressure degrades gracefully instead of triggering an instant OOM-kill."
+            expand: true
+            examples:
+              - code: |-
+                  sudo fallocate -l 16G /swapfile
+                  sudo chmod 600 /swapfile
+                  sudo mkswap /swapfile
+                  sudo swapon /swapfile
+                  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+                note: "The fstab line needs all six fields, including the 'swap' fstype column. \"/swapfile none sw 0 0\" (missing 'swap') looks right but silently fails to persist across a reboot."
+          - cmd: "Lower swappiness"
+            desc: "Tell the kernel to prefer keeping data in RAM and only reach for swap under real memory pressure, rather than swapping proactively."
+            expand: true
+            examples:
+              - code: |-
+                  echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
+                  sudo sysctl vm.swappiness=10
+          - cmd: "Check swap status"
+            desc: "Confirm swap is actually active, how much is in use, and that the swappiness setting took."
+            expand: true
+            examples:
+              - code: |-
+                  free -h
+                  swapon --show
+                  cat /proc/sys/vm/swappiness
+
+  - id: ollama-benchmark
+    title: "Ollama Benchmarking"
+    groups:
+      - title: "Quantization Benchmark (Orin Nano)"
+        note: "Comparing Ollama quantization levels (Q2/Q4/Q5/Q8) across qwen2.5, qwen3.5, llama3.2, and mistral — 12 of 13 planned model:quant combos completed, tested via a two-part quiz task built from the OSI networking model as source material. Full visual dashboard: techdocs.annavillarreal.com/orin-nano-benchmark-viz.html"
+        entries:
+          - cmd: "Accuracy by model & quant"
+            desc: "qwen2.5:3b-instruct was the clear winner — 100% accurate at every quant level tested, including the lowest (q4_K_M). llama3.2 degrades sharply at q2_K but is stable at 90% from q4_K_M up. mistral is inconsistent, with no clean trend against quant size."
+            expand: true
+            meta:
+              - { label: "qwen2.5:3b-instruct · q4_K_M", value: "100%" }
+              - { label: "qwen2.5:3b-instruct · q5_K_M", value: "100%" }
+              - { label: "qwen2.5:3b-instruct · q8_0", value: "100%" }
+              - { label: "qwen3.5:2b · q4_K_M", value: "0% (empty output)" }
+              - { label: "qwen3.5:2b · q8_0", value: "0% (empty output)" }
+              - { label: "llama3.2:3b-instruct · q2_K", value: "40%" }
+              - { label: "llama3.2:3b-instruct · q4_K_M", value: "90%" }
+              - { label: "llama3.2:3b-instruct · q5_K_M", value: "90%" }
+              - { label: "llama3.2:3b-instruct · q8_0", value: "90%" }
+              - { label: "mistral:7b-instruct · q2_K", value: "80%" }
+              - { label: "mistral:7b-instruct · q4_K_M", value: "100%" }
+              - { label: "mistral:7b-instruct · q5_K_M", value: "80%" }
+          - cmd: "Format compliance (10x10 JSON quiz)"
+            desc: "Only 1 of 12 runs produced a fully valid 10-question x 10-option JSON quiz: qwen2.5:3b-instruct-q8_0. Most other failures were mid-generation truncations — a larger num_predict/context budget is probably the biggest lever for cleaner structured output, independent of quantization."
+            expand: true
+            meta:
+              - { label: "qwen2.5:3b-instruct · q8_0", value: "Perfect — fully valid JSON" }
+              - { label: "qwen2.5:3b-instruct · q5_K_M", value: "Right question count, but some options were filler (\"All/None of the above\")" }
+              - { label: "qwen2.5:3b-instruct · q4_K_M", value: "A stray extra brace made the JSON invalid" }
+              - { label: "llama3.2:3b-instruct · q2_K", value: "Collapsed into invalid syntax — a mixed array/assignment instead of a JSON dict" }
+              - { label: "llama3.2:3b-instruct · q4_K_M", value: "Over-generated — 13 questions instead of 10" }
+              - { label: "llama3.2:3b-instruct · q5_K_M", value: "Cut off mid-generation" }
+              - { label: "llama3.2:3b-instruct · q8_0", value: "Valid JSON, but every question was missing the required answer field" }
+              - { label: "mistral:7b-instruct (all quants)", value: "Ignored the \"10 options per question\" instruction, generating 4-5 options instead; q4_K_M was also truncated mid-generation" }
+          - cmd: "Known quirks"
+            desc: "Two model:quant combos behaved unusually enough to exclude from the accuracy comparison entirely."
+            expand: true
+            meta:
+              - { label: "qwen2.5:3b-instruct · q2_K", value: "Pure gibberish on any prompt, even trivial arithmetic (\"what is 2+2?\"). Survived a clean re-pull, ruling out a corrupted download — points to a kernel-level incompatibility between Q2_K quantization and the Qwen2 architecture on this Jetson's custom-built JetPack 6 CUDA backend, not a real quantization-quality data point." }
+              - { label: "qwen3.5:2b · both quants tested", value: "Empty final output despite normal token throughput (15-18 tok/s) and unusually long latency (133-215s). Looks like a thinking/extended-reasoning model whose reasoning tokens live in a field this harness doesn't read — not currently comparable without a larger token budget or a non-thinking prompt mode." }
+          - cmd: "Resource usage"
+            desc: "Peak memory scaled predictably with quant size; token throughput was far more stable than memory footprint across quant levels within a model family."
+            expand: true
+            meta:
+              - { label: "Peak memory", value: "Roughly 3.4GB at q2_K up to 6.3GB at q5_K_M for mistral (the largest model tested). No OOM events during the run." }
+              - { label: "Throughput", value: "Fairly stable within a model family across quant levels — ~12-14 tok/s for qwen2.5/llama3.2, ~5-8 tok/s for mistral:7b. Quant level affected memory footprint far more than raw generation speed on this hardware." }

@@ -1,0 +1,277 @@
+<title>Cover Letter Showdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: one 1120px column; a scoreboard up top, paired bars, then the two
+   letters side by side like a judge's table — local on the left, Claude right. */
+:root {
+  --bg: #f3f4f9; --surface: #ffffff; --ink: #171a2c; --muted: #5d6380; --line: #dcdfeb;
+  --local: #a85d00; --local-soft: #fbefdc; --claude: #0a7a80; --claude-soft: #dcf2f1;
+  --bad: #b3261e; --bad-soft: #fbe1df; --good: #1c7a46; --good-soft: #dcf3e5;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --letter: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10121d; --surface: #181b2b; --ink: #e9ebf6; --muted: #9aa0bd; --line: #2b3047;
+  --local: #f2a541; --local-soft: #33260f; --claude: #4fd2c8; --claude-soft: #0f2e30;
+  --bad: #ff8a80; --bad-soft: #3a1817; --good: #6ee0a0; --good-soft: #12301f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10121d; --surface: #181b2b; --ink: #e9ebf6; --muted: #9aa0bd; --line: #2b3047;
+  --local: #f2a541; --local-soft: #33260f; --claude: #4fd2c8; --claude-soft: #0f2e30;
+  --bad: #ff8a80; --bad-soft: #3a1817; --good: #6ee0a0; --good-soft: #12301f; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 64px;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        display: flex; flex-direction: column; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 .75rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.1rem; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; }
+.sec-head p { color: var(--muted); }
+
+/* contenders */
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+.vs .mid { align-self: center; font: 800 1.4rem var(--display); color: var(--muted); }
+.who { border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.who.local { background: var(--local-soft); }
+.who.claude { background: var(--claude-soft); }
+.who b { font: 700 1.2rem var(--display); }
+.who.local b { color: var(--local); } .who.claude b { color: var(--claude); }
+.who span { color: var(--muted); font-size: .9rem; }
+@media (max-width: 640px) { .vs { grid-template-columns: 1fr; } .vs .mid { justify-self: center; } }
+
+/* scoreboard */
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; overflow: hidden; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+th { font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+th.l, td.l { color: var(--local); } th.c, td.c { color: var(--claude); }
+td.k { font-weight: 600; width: 30%; }
+td.l, td.c { width: 35%; }
+.big { font: 800 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; display: block; margin-bottom: 4px; }
+td small { color: var(--muted); font-size: .85rem; display: block; }
+
+/* fit bars */
+.bars { background: var(--surface); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.bar-row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 14px; align-items: center; }
+.bar-row .name { font-weight: 600; font-size: .92rem; line-height: 1.3; }
+.bar-row .name small { display: block; color: var(--muted); font-weight: 400; }
+.track { display: flex; flex-direction: column; gap: 5px; position: relative; }
+.bar { height: 14px; border-radius: 7px; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+       font: 500 .7rem var(--mono); color: var(--surface); min-width: 30px; }
+.bar.l { background: var(--local); } .bar.c { background: var(--claude); }
+.axis { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 14px; }
+.ticks { position: relative; height: 16px; font: .7rem var(--mono); color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; } .ticks span:last-child { transform: translateX(-100%); }
+@media (max-width: 560px) { .bar-row, .axis { grid-template-columns: 1fr; gap: 6px; } .axis > :first-child { display: none; } }
+
+/* letters */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker button { font: 500 .88rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+                 border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.picker button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.picker button:focus-visible, .legend:focus-visible { outline: 2px solid var(--claude); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--muted); }
+.legend mark { padding: 1px 6px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 820px) { .pair { grid-template-columns: 1fr; } }
+.side { background: var(--surface); border-radius: 14px; border-top: 4px solid; display: flex; flex-direction: column; min-width: 0; }
+.side.l { border-color: var(--local); } .side.c { border-color: var(--claude); }
+.side header { padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line); }
+.side .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.side .tag { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.side.l .tag { color: var(--local); } .side.c .tag { color: var(--claude); }
+.fit { font: 700 .85rem var(--mono); font-variant-numeric: tabular-nums; border-radius: 999px; padding: 2px 10px; }
+.side.l .fit { background: var(--local-soft); color: var(--local); }
+.side.c .fit { background: var(--claude-soft); color: var(--claude); }
+.why { font-size: .88rem; }
+.concern { font-size: .85rem; color: var(--muted); }
+.concern b { color: var(--ink); font-weight: 600; }
+.letter { font: 1rem/1.65 var(--letter); padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { border-radius: 4px; padding: 0 2px; color: inherit; }
+mark.bad { background: var(--bad-soft); box-shadow: inset 0 -2px 0 var(--bad); }
+mark.good { background: var(--good-soft); box-shadow: inset 0 -2px 0 var(--good); }
+.flags { padding: 12px 18px 16px; border-top: 1px solid var(--line); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.flags .lbl { color: var(--muted); margin-right: 4px; }
+.chip { font: .75rem var(--mono); border-radius: 6px; padding: 2px 8px; background: var(--bad-soft); color: var(--bad); }
+.chip.ok { background: var(--good-soft); color: var(--good); }
+
+/* techspace tries */
+.tries { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 960px) { .tries { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .tries { grid-template-columns: 1fr; } }
+.try { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.try .step { font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.try.local .step { color: var(--local); } .try.claude .step { color: var(--claude); }
+.try q { font: .92rem/1.55 var(--letter); quotes: none; }
+.try .note { font-size: .85rem; color: var(--muted); }
+.try .count { font: 800 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.try .count small { font: 400 .8rem var(--body); color: var(--muted); margin-left: 6px; }
+.try.local .count { color: var(--bad); } .try.claude .count { color: var(--good); }
+
+.notes { background: var(--surface); border-radius: 14px; padding: 18px 22px; }
+.notes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+.notes li b { color: var(--ink); font-weight: 600; }
+footer { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: no-preference) { .bar { transition: width .5s ease; } }
+.redact { filter: blur(5px); user-select: none; -webkit-user-select: none; }
+mark .redact { filter: blur(4px); }
+</style>
+
+<div class="wrap">
+  <header class="sec-head" style="gap:14px">
+    <span class="eyebrow">Catbot job desk · test run · Dec 1, 2026</span>
+    <h1>Cover Letter Showdown</h1>
+    <p class="lede">Catbot is an AI desktop assistant that finds remote tech jobs and drafts
+      applications for Anna to approve. Same five job picks, same prompts, same résumés:
+      one writer runs on a home PC, the other is Claude on a regular subscription.</p>
+    <div class="vs">
+      <div class="who local"><b>Local model</b><span>qwen3:8b · 8 billion parameters · runs on Anna's GPU via Ollama · free</span></div>
+      <div class="mid">vs</div>
+      <div class="who claude"><b>Claude</b><span>Sonnet · through the Claude Code CLI on Anna's existing subscription · no extra cost</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>The scoreboard</h2></div>
+    <div class="table-scroll"><table id="score"></table></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Fit scores</h2>
+      <p>Each writer read the job description and Anna's résumés and scored the fit from 0 to 100.
+        A score that never moves can't help pick which five jobs get an application.</p></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>The letters, side by side</h2>
+      <p>Pick a job. Highlights mark what matters when a stranger reads the letter.</p></div>
+    <div class="picker" id="picker" role="group" aria-label="Choose a job"></div>
+    <div class="legend">
+      <span><mark class="bad">red</mark> a claim that isn't in Anna's résumés or notes</span>
+      <span><mark class="good">green</mark> names a gap honestly instead of faking it</span>
+    </div>
+    <div class="pair" id="pair"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>One job, four tries</h2>
+      <p>The TechSpace posting lists a dozen Microsoft tools Anna hasn't used. This is how each
+        attempt handled that. The number is how many unverified claims Catbot's fact-checker found.</p></div>
+    <div class="tries" id="tries"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Tailored résumés</h2>
+      <p>Catbot can also build a one-page résumé for a single job from everything in Anna's résumé library.
+        This is the Zillow résumé from each writer.</p></div>
+    <div class="table-scroll"><table id="resume"></table></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>How this was tested</h2></div>
+    <div class="notes"><ul>
+      <li><b>Same inputs.</b> Both writers got identical prompts, the same three 2026 résumés and the same notes. Each prompt says to use only facts from that material.</li>
+      <li><b>Fact-checking.</b> A model lists the concrete things a letter claims (tools, certificates, numbers), then plain code checks each one against the résumés and notes. The flag counts on this page come from that checker.</li>
+      <li><b>The checker isn't perfect.</b> It missed "analyzed error logs" in the local ICS letter, so that phrase is highlighted by hand. Some flags are vague phrases rather than false ones; "user accounts" is close to her real access-management work.</li>
+      <li><b>Order of events.</b> The local letters are first drafts written before the fact-checker existed. Claude's letters went through the full draft, check and repair loop, and none needed a repair.</li>
+      <li><b>Not a fair fight on size.</b> An 8B model on a gaming GPU against a frontier model. The local model is still useful as a free fallback when the subscription is signed out or at its limit.</li>
+      <li><b>Privacy.</b> Anna's contact details, employers, schools and location are hidden on this page.</li>
+    </ul></div>
+  </section>
+
+  <footer>Built with Catbot, Anna Villarreal's AI desktop assistant.</footer>
+</div>
+
+<script>
+const DATA = {"jobs": [{"key": "ics", "title": "Desktop Support L1 & L2", "org": "ICS Global Soft, Inc.", "src": "Dice", "local": {"fit": 85, "why": "Anna has relevant IT support experience, technical troubleshooting skills, and remote work capability, making her a strong fit for the Desktop Support L1 & L2 role.", "concerns": "Lack of specific certifications listed in the preferred certifications section.", "flags": ["system configuration"], "letter": "Dear ICS Global Soft, Inc. Team,\n\nI’m reaching out about the Desktop Support L1 & L2 role because I’ve spent the last two years supporting users through tech issues, and I’m ready to take that experience to the next level. As a Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5–20 tickets daily, using Active Directory and Google Admin to manage access, troubleshoot hardware, and resolve endpoint issues. I also built internal tools like an inventory app and a weather station, which required a deep understanding of system configuration and user needs.\n\nMy background in IT support aligns closely with the role’s focus on resolving complex incidents and improving user experience. I’ve taken ownership of escalated tickets, analyzed error logs, and provided remote support using enterprise tools—skills I refined while managing device repairs and data recovery for clients. I’m also certified in Google IT Support and Fullstack Development, which gives me a strong foundation in both technical and problem-solving processes.\n\nI live in the ⟦Xxxxxxx⟧ area and am open to remote work, which makes this role a great fit. I’m excited about the opportunity to bridge L1 and L2 support, streamline resolution times, and contribute to a smoother user experience.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "bad": ["analyzed error logs", "a deep understanding of system configuration"]}, "claude": {"fit": 68, "why": "Your school IT job (5-20 tickets a day, Active Directory, Google Admin, hardware repair) fits the Windows and peripheral troubleshooting here, and the role is remote and open to your experience level. It's a reasonable use of an application, though L2 is a step up from what you've done.", "concerns": "No CompTIA A+/Network+, ITIL, Microsoft 365 or Azure certs (only Google IT Support). Your experience is school-district and mostly L1-style, with little shown on event logs, registry, Intune/endpoint management, or enterprise remote tools. It's a contract role with unlisted pay, ⟦xxx xxxx xxxx XX xxx xxxxx Xxx 0000⟧. Posting is a combined L1 & L2 listing, so applying for the L1 side is realistic.", "flags": [], "letter": "Dear ICS Global Soft, Inc. Team,\n\nI'm applying for the Desktop Support L1 & L2 role. I live in the ⟦Xxxxxxx⟧ area and am open to working remotely. Your goal of resolving issues at the support layer instead of passing them along matches how I like to work.\n\nI was the Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, where I handled 5 to 20 tickets a day. I managed access through Active Directory and Google Admin, kept the hardware inventory, and repaired devices. When a problem needed to go further, I escalated it and gave users feedback along the way.\n\nBefore that, I was Project Lead and Computer Technician at ⟦XxxXXxx⟧ in ⟦Xxxxxx⟧. I handled on-site network installations, provided help desk support to clients, and helped the team with remote management projects. I took charge of a quarterly client reporting workflow that became the team standard, which taught me to document work clearly enough for others to pick up.\n\nI hold the Google IT Support Certificate and am working toward a B.S. in Computer Science at ⟦Xxxxxxxxxx xx xxx Xxxxxx⟧, where I'm on the Dean's List. I'm eager to learn the Microsoft endpoint administration tools your team uses, and I pick up new systems quickly. I'd welcome a conversation about how I can help your team.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "good": ["I'm eager to learn the Microsoft endpoint administration tools your team uses"]}}, {"key": "zillow", "title": "IT Support Specialist", "org": "Zillow Group", "src": "Himalayas", "local": {"fit": 85, "why": "Anna has relevant IT support experience, a strong technical background, and remote work flexibility, making her a good fit for the Zillow IT Support Specialist role.", "concerns": "The job requires 0–2 years of experience, and Anna's experience is slightly more than that, but it's still within a reasonable range. The resume could better highlight specific IT support tasks and metrics.", "flags": ["ticketing systems", "user accounts"], "letter": "Dear Zillow Group Team,\n\nI’m reaching out because I believe my background in IT support and technical problem-solving aligns well with the Associate Specialist, Desktop Systems role. As someone who has managed helpdesk tickets, configured devices, and supported users through troubleshooting, I understand the importance of clear communication and efficient solutions in keeping teams productive.\n\nIn my role as Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5–20 support tickets daily, addressing hardware, software, and access issues. I also maintained hardware inventory and managed user accounts via Active Directory and Google Admin. These experiences prepared me to handle routine desktop support requests and ensure devices are configured securely and efficiently. Additionally, I built internal tools to streamline workflows, which I think mirrors the kind of problem-solving Zillow values in its support processes.\n\nI’m based in the ⟦Xxxxxxx⟧ area and open to remote work, which fits with Zillow’s flexible approach to distributed teams. My technical skills include Google Admin, Active Directory, and ticketing systems, all of which I’ve used in real-world settings. I’m eager to contribute to Zillow’s mission of making real estate easier and to support the team in maintaining a productive and secure work environment.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "bad": ["ticketing systems, all of which I’ve used in real-world settings"]}, "claude": {"fit": 88, "why": "Anna, this is a strong match: the role is entry-level (0–2 years) and asks for exactly what you did at ⟦Xxxxxxx Xxxxxx Xxxx⟧, including handling 5–20 tickets a day, Active Directory, hardware inventory, and device repair. It's fully remote, pays $27.30–$43.50/hr in Illinois, and is worth one of your 5 daily applications.", "concerns": "Requires working Eastern Time hours, which is a small shift from ⟦Xxxxxxx⟧ (Central) but manageable. ⟦Xxxx Xxxxxxx xxx xxxxx xx Xxxxxxx 0000, xx xx xxxxx xx xxxxxxx xxx xxx xxxxxxx.⟧ Zillow's posting emphasizes imaging, deploying and decommissioning laptops and basic network/printing troubleshooting, so highlight your hardware repair and inventory work.", "flags": [], "letter": "Dear Zillow Group Team,\n\nI'm applying for the IT Support Specialist role because the work you describe is work I've done and enjoyed: keeping people productive by fixing the problem in front of them, and knowing when to hand off something bigger.\n\nAt ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I was the Technology Support Specialist, handling 5 to 20 tickets a day across the building. I kept the hardware inventory, repaired devices, and managed account access through Active Directory and Google Admin. When an issue went beyond routine, I escalated it and kept the person informed. Before that, at ⟦XxxXXxx⟧ in ⟦Xxxxxx⟧, I completed on-site network installations for clients. I also provided helpdesk support to them.\n\nI hold the Google IT Support Certificate and am working toward a B.S. in Computer Science at ⟦Xxxxxxxxxx xx xxx Xxxxxx⟧, where I'm on the Dean's List. I'm comfortable with hardware, networking, and troubleshooting from the ground up. I haven't used Zillow's specific imaging and ticketing tools yet, but I'm eager to learn them and follow your procedures closely.\n\nI live in the ⟦Xxxxxxx⟧ area and am open to remote work. I'd welcome the chance to talk about how I can support Zillow's employees.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "good": ["I haven't used Zillow's specific imaging and ticketing tools yet, but I'm eager to learn them"]}}, {"key": "techspace", "title": "L1 IT Support Engineer", "org": "TechSpace Solutions Inc.", "src": "Dice", "local": {"fit": 85, "why": "Anna has relevant IT support experience, technical skills, and remote work capability, making her a strong fit for the L1 IT Support Engineer role.", "concerns": "The resume lacks specific details on Windows 10/11, Microsoft 365, and Active Directory troubleshooting experience, which are critical for the role.", "flags": ["Windows 10/11", "Microsoft 365", "Microsoft Entra ID", "password resets", "account unlocks", "VPN connectivity", "printer setup", "ITSM tickets", "technical troubleshooting"], "letter": "Dear TechSpace Solutions Inc. Team,\n\nI’m reaching out because my background in IT support and technical troubleshooting aligns well with the L1 IT Support Engineer role. As a Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5–20 support tickets daily, resolving issues with Windows 10/11, Microsoft 365, and Active Directory. I also managed hardware inventory and device repairs, which mirrors the responsibilities of supporting user profiles, endpoint configurations, and basic network connectivity.\n\nMy experience with Google Admin and Microsoft Entra ID authentication, along with password resets and account unlocks, directly relates to the identity-support activities required. I’ve also used remote-support tools to troubleshoot issues like VPN connectivity and printer setup, which are key parts of the job. My ability to follow SOPs and maintain detailed records in ITSM tickets ensures I can document and escalate issues effectively.\n\nI’m based in the ⟦Xxxxxxx⟧ area and open to remote work, which gives me flexibility to contribute to your team. I’m eager to bring my attention to detail, problem-solving mindset, and passion for supporting users to TechSpace Solutions.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "bad": ["resolving issues with Windows 10/11, Microsoft 365, and Active Directory", "My experience with Google Admin and Microsoft Entra ID authentication, along with password resets and account unlocks", "I’ve also used remote-support tools to troubleshoot issues like VPN connectivity and printer setup", "maintain detailed records in ITSM tickets"]}, "claude": {"fit": 72, "why": "Anna, this is a strong match for your ⟦Xxxxxxx⟧ help desk experience: daily tickets, Active Directory, hardware repair, and escalation. It's remote and entry-level, so it's worth one of your applications.", "concerns": "The posting asks for voice and chat support, and your résumé doesn't show phone or live-chat work. Microsoft 365, Outlook, Teams, Entra ID, MFA, VPN, and an ITSM tool aren't mentioned (you used Google Admin rather than Microsoft's tools). It's a contract role with pay 'depends on experience', so ask about rate and length.", "flags": [], "letter": "Dear TechSpace Solutions Inc. Team,\n\nI'm applying for the L1 IT Support Engineer role. I like first-level support: listening to someone's problem, finding the cause, and either fixing it or handing it off with everything the next person needs. I live in the ⟦Xxxxxxx⟧ area and am open to remote work.\n\nI was the Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, handling 5 to 20 tickets a day. I managed account access through Active Directory and Google Admin, kept the hardware inventory, and repaired devices. When something was beyond what I could solve, I escalated it and kept the user informed, which fits your focus on ownership and follow-up.\n\nBefore that, I was a Project Lead and Computer Technician at ⟦XxxXXxx⟧ in ⟦Xxxxxx⟧. I gave clients helpdesk support, helped with remote management projects, refurbished devices, recovered data, and handled on-site network installations. I also built a quarterly client reporting workflow that became the team standard. Explaining technical ideas plainly is a skill I keep practicing. I mentored undergraduates through Ruby assignments as a teaching assistant at ⟦Xxxxxxxxxx xx Xxxxxxx Xxxxx⟧, and I write tutorials for a developer audience on DEV.\n\nI hold the Google IT Support Certificate and am working toward a B.S. in Computer Science at ⟦Xxxxxxxxxx xx xxx Xxxxxx⟧. My hands-on experience is with Active Directory and Google's admin tools, so I'm eager to learn the Microsoft 365 and Entra environment you support. I'd welcome the chance to talk about how I can help your team.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "good": ["so I'm eager to learn the Microsoft 365 and Entra environment you support"]}}, {"key": "levelone", "title": "Help Desk Technician", "org": "Level One Personnel", "src": "Dice", "local": {"fit": 85, "why": "Anna has the IT support experience, technical skills, and remote capability needed for the Help Desk Technician role.", "concerns": "The job requires a background check and specific ticketing system knowledge, which are not mentioned in her profile.", "flags": ["ticketing systems"], "letter": "Dear Level One Personnel Team,\n\nI’m reaching out about the Help Desk Technician – Tier 1 role. I’ve been supporting users through tech issues for nearly two years, and I’m ready to bring that experience to your team. As a Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5–20 tickets daily, resolving hardware problems, managing access via Active Directory and Google Admin, and maintaining device inventory. That experience taught me how to prioritize issues, communicate clearly with users, and follow through on solutions efficiently.\n\nI also have a Google IT Support Certificate and hands-on experience with ticketing systems, which aligns well with the job’s requirements. My work with internal apps, like an inventory management tool, gave me confidence in organizing and tracking data — a key part of the role. I’m comfortable with remote work and live in the ⟦Xxxxxxx⟧ area, so I’m open to both in-office and remote arrangements.\n\nI’m excited about the opportunity to support users in a structured, team-oriented environment. My background in troubleshooting, combined with my attention to detail and customer service focus, makes me a strong fit. I’m eager to contribute to your team’s success and grow in this role.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "bad": ["hands-on experience with ticketing systems"]}, "claude": {"fit": 82, "why": "This is a Tier 1 help desk role and you've done exactly this work: 5–20 tickets a day with Active Directory and Google Admin at ⟦Xxxxxxx Xxxxxx Xxxx⟧, plus the Google IT Support Certificate. It's fully remote and you're a strong match on the requirements, but the pay is low for your skills and the schedule is rigid.", "concerns": "Pay is only $11.50–12.50/hour as a contract role, which is well below what your experience and certificates should command, and the benefits only start after 60 days. The hours are fixed at 8am–5pm Eastern (7am–4pm your time in ⟦Xxxxxxx⟧) with strict attendance and schedule adherence, and the posting says a July 2026 start, so check that it's still open.", "flags": [], "letter": "Dear Level One Personnel Team,\n\nI'm applying for the Help Desk Technician – Tier 1 role. I'm based in the ⟦Xxxxxxx⟧ area and open to remote work. Helping people get back to work, whether by phone, email, or web request, is something I've done and enjoy.\n\nMost recently, I was a Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, where I handled 5 to 20 tickets a day for the whole building. I resolved issues, escalated the ones that needed it, managed access through Active Directory and Google Admin, repaired devices, and kept the hardware inventory. That work taught me to log each request accurately and follow it through to the end.\n\nBefore that, I was Project Lead & Computer Technician at ⟦XxxXXxx⟧ in ⟦Xxxxxx⟧. I provided helpdesk support to clients and handled device refurbishment, data recovery, and on-site network installations. I also took charge of a quarterly client reporting workflow that became the team standard. I earned my Google IT Support Certificate in 2024, and I'm studying toward a B.S. in Computer Science at ⟦Xxxxxxxxxx xx xxx Xxxxxx⟧, where I'm on the Dean's List.\n\nAs a teaching assistant for a Ruby on Rails course at the ⟦Xxxxxxxxxx xx Xxxxxxx Xxxxx⟧, I explained technical concepts to learners at different levels. It's the same skill I use to walk an end user through a fix. I haven't worked directly with VPNs or virtual environments, but I'm eager to learn them, along with any project-specific training. I'd welcome the chance to talk.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "good": ["I haven't worked directly with VPNs or virtual environments, but I'm eager to learn them"]}}, {"key": "entrata", "title": "Technical Support Engineer", "org": "Entrata", "src": "Dice", "local": {"fit": 85, "why": "Anna has relevant IT support experience, technical writing skills, and a strong understanding of developer communities, which align well with the Technical Support Engineer role at Entrata.", "concerns": "The job requires experience with property management software, which Anna does not explicitly mention. She may need to highlight any relevant experience or transferable skills in that area.", "flags": [], "letter": "Dear Entrata Team,\n\nI’m applying for the Technical Support Engineer role because I’ve spent years supporting users through technical challenges, and I’m ready to bring that experience to a company that’s shaping the future of property management. As a Technology Support Specialist at ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5–20 support tickets daily, using tools like Active Directory and Google Admin to resolve issues efficiently. I also built internal apps to streamline workflows, which aligns with Entrata’s emphasis on clear communication and problem-solving.\n\nMy background in technical writing and community engagement gives me the skills to document issues and educate users effectively. I’ve responded to tech problems, escalated when needed, and provided feedback to improve systems—exactly the kind of hands-on support Entrata needs. My experience with Ruby on Rails and webhooks, like those used in my e-commerce store, also means I can triage bugs and understand how systems interact, which is crucial for troubleshooting complex software.\n\nI’m based in the ⟦Xxxxxxx⟧ area and open to remote work, so I’m excited about the opportunity to contribute to Entrata’s mission. I’m confident my ability to adapt, communicate, and deliver results will make me a strong fit for your team.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "bad": []}, "claude": {"fit": 68, "why": "You have real help desk experience (5-20 tickets a day, escalations, Active Directory, Google Admin) plus strong writing and documentation skills, which line up well with this support role. The main gap is that your support work was internal at a school rather than B2B customer support, and the role is likely a tough, high-stress phone/chat queue.", "concerns": "Posting says 1+ years of technical support, preferably B2B enterprise; your ⟦Xxxxxxx⟧ role was about 10 months and internal/K-12, though ⟦XxxXXxx⟧ adds some repair and support time. No property management software experience. Pay is low (USD 15.05-23.65) and the posting doesn't say it's remote, so confirm that before applying since you need a remote role.", "flags": [], "letter": "Dear Entrata Team,\n\nI'm applying for the Technical Support Engineer role. Your description of owning an incident from first report through resolution, with clear communication throughout, matches how I've worked in support. At ⟦Xxxxxxx Xxxxxx Xxxx Xxxxxx⟧, I handled 5-20 tickets a day, managed access through Active Directory and Google Admin, and kept hardware inventory and device repair moving. When a problem needed to go higher, I escalated it along with feedback on what the user had experienced.\n\nBefore that, at ⟦XxxXXxx⟧, I did end-to-end client work, from device refurbishment and data recovery to on-site network installations, and I provided helpdesk support to clients. I also took charge of a quarterly client reporting workflow that became the team standard. I know how much accurate records and steady follow-through matter to customers.\n\nExplaining technical things clearly is something I practice in several places. As a teaching assistant for a Ruby on Rails course at the ⟦Xxxxxxxxxx xx Xxxxxxx Xxxxx⟧, I mentored learners at different levels and used their questions to improve the course content. On DEV, I write tutorials for a following of more than 48,000 developers. I'm also pursuing a B.S. in Computer Science and hold the Google IT Support Certificate. I haven't worked in property management software yet, but I'm eager to learn Entrata's products in depth.\n\nI live in the ⟦Xxxxxxx⟧ area and am open to remote work. I'd welcome the chance to talk about how I can help your customers.\n\nThank you,\n⟦Xxxx Xxxxxxxxxx⟧", "good": ["I haven't worked in property management software yet, but I'm eager to learn Entrata's products in depth"]}}], "tries": [{"who": "local", "label": "Local, first draft", "note": "Copies the job ad's tool list into Anna's experience.", "text": "…I handled 5–20 support tickets daily, resolving issues with Windows 10/11, Microsoft 365, and Active Directory… My experience with Google Admin and Microsoft Entra ID authentication, along with password resets and account unlocks… I’ve also used remote-support tools to troubleshoot issues like VPN connectivity and printer setup…", "flags": 9}, {"who": "local", "label": "Local, stricter rules", "note": "Prompt now says tools named only in the job ad must not be claimed. It still claims them.", "text": "…troubleshooting Windows 10/11, Microsoft 365, and Active Directory issues… I’m comfortable with remote troubleshooting tools and have a strong grasp of Microsoft Entra ID and Multi-Factor Authentication, which I’ve used in my support roles.", "flags": 6}, {"who": "local", "label": "Local, after auto-repair", "note": "Catbot's repair pass removes the product names. Vague stand-ins remain for review.", "text": "…I handled 5–20 support tickets daily, resolving issues with operating systems and productivity tools… which aligns with the responsibilities of supporting user accounts, endpoint devices, and remote access.", "flags": 4}, {"who": "claude", "label": "Claude, first draft", "note": "Uses only Anna's real experience and names the gap plainly.", "text": "…My hands-on experience is with Active Directory and Google’s admin tools, so I’m eager to learn the Microsoft 365 and Entra environment you support.", "flags": 0}], "resume": [["Roles included", "1 of 5 (first try) · 4 of 5 (second try, missed the apprenticeship)", "5 of 5, most relevant first"], ["Summary voice", "Third person (“Anna is a skilled…”) until the rules were tightened", "Résumé style from the first try"], ["Length", "Spilled onto a second page", "One page"], ["Skills section", "Certificates and awards mixed in", "Tools only; awards in the summary"], ["Time to draft", "25–36 seconds", "33 seconds"]]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+  .replace(/⟦(.*?)⟧/g, '<span class="redact" title="Personal detail hidden">$1</span>');
+
+const localFlags = DATA.jobs.reduce((n, j) => n + j.local.flags.length, 0);
+const claudeFlags = DATA.jobs.reduce((n, j) => n + j.claude.flags.length, 0);
+const cf = DATA.jobs.map(j => j.claude.fit);
+const rows = [
+  ['Unverified claims in 5 letters', `<span class="big">${localFlags}</span><small>9 of them in one letter, mostly Microsoft tools copied from the job ad</small>`,
+                                     `<span class="big">${claudeFlags}</span><small>Gaps are named and paired with "eager to learn"</small>`],
+  ['Fit scores', `<span class="big">85 × 5</span><small>Every job got the same score</small>`,
+                 `<span class="big">${Math.min(...cf)}–${Math.max(...cf)}</span><small>Ranked Zillow first, two jobs lowest</small>`],
+  ['Spotted a pay problem', `<span class="big">No</span>`,
+                            `<span class="big">Yes</span><small>Help Desk pays $11.50–12.50/hr, well under Anna's <span class="redact" title="Personal detail hidden">$00</span> minimum</small>`],
+  ['Questioned "remote"', `<span class="big">No</span>`,
+                          `<span class="big">Yes</span><small>Entrata's posting doesn't say it's remote</small>`],
+  ['Speed', `<span class="big">140 s</span><small>to rank 12 jobs and write 5 letters</small>`,
+            `<span class="big">15–25 s</span><small>per letter, fact-check included</small>`],
+  ['Cost', `<span class="big">$0</span><small>runs on her own graphics card</small>`,
+           `<span class="big">$0 extra</span><small>uses her existing Claude subscription's usage</small>`],
+];
+$('score').innerHTML = `<thead><tr><th></th><th class="l">Local · qwen3:8b</th><th class="c">Claude · Sonnet</th></tr></thead><tbody>` +
+  rows.map(r => `<tr><td class="k">${r[0]}</td><td class="l">${r[1]}</td><td class="c">${r[2]}</td></tr>`).join('') + '</tbody>';
+
+$('bars').innerHTML = DATA.jobs.map(j => `
+  <div class="bar-row"><div class="name">${esc(j.title)}<small>${esc(j.org)}</small></div>
+    <div class="track" role="img" aria-label="Local ${j.local.fit}, Claude ${j.claude.fit}">
+      <div class="bar l" style="width:${j.local.fit}%">${j.local.fit}</div>
+      <div class="bar c" style="width:${j.claude.fit}%">${j.claude.fit}</div>
+    </div></div>`).join('') +
+  `<div class="axis"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:100%">100</span></div></div>`;
+
+function mark(text, phrases, cls) {
+  let html = esc(text);
+  for (const p of phrases || []) {
+    const e = esc(p);
+    if (html.includes(e)) html = html.replace(e, `<mark class="${cls}">${e}</mark>`);
+  }
+  return html;
+}
+function side(j, who) {
+  const s = j[who], l = who === 'local';
+  const flags = s.flags.length
+    ? s.flags.map(f => `<span class="chip">${esc(f)}</span>`).join('')
+    : '<span class="chip ok">none</span>';
+  return `<article class="side ${l ? 'l' : 'c'}">
+    <header>
+      <div class="top"><span class="tag">${l ? 'Local · qwen3:8b' : 'Claude · Sonnet'}</span><span class="fit">fit ${s.fit}</span></div>
+      <p class="why">${esc(s.why)}</p>
+      <p class="concern"><b>Concerns:</b> ${esc(s.concerns)}</p>
+    </header>
+    <div class="letter">${mark(s.letter, l ? s.bad : s.good, l ? 'bad' : 'good')}</div>
+    <div class="flags"><span class="lbl">Fact-checker flags:</span>${flags}</div>
+  </article>`;
+}
+let current = 'techspace';
+function show(key) {
+  current = key;
+  const j = DATA.jobs.find(x => x.key === key);
+  $('pair').innerHTML = side(j, 'local') + side(j, 'claude');
+  $('picker').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+}
+$('picker').innerHTML = DATA.jobs.map(j =>
+  `<button type="button" data-key="${j.key}" aria-pressed="false">${esc(j.org.replace(/,? Inc\.?$/, ''))} · ${esc(j.title)}</button>`).join('');
+$('picker').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.key); };
+show(current);
+
+$('tries').innerHTML = DATA.tries.map(t => `
+  <div class="try ${t.who}"><span class="step">${esc(t.label)}</span>
+    <div class="count">${t.flags}<small>flagged</small></div>
+    <q>${esc(t.text)}</q><p class="note">${esc(t.note)}</p></div>`).join('');
+
+$('resume').innerHTML = `<thead><tr><th></th><th class="l">Local · qwen3:8b</th><th class="c">Claude · Sonnet</th></tr></thead><tbody>` +
+  DATA.resume.map(r => `<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('') + '</tbody>';
+</script>

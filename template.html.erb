@@ -8,265 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  /* ==========================================================================
-     HOLOGRAPHIC — the rainbow-metallic "iridescent paint" theme, ported from
-     the AI trading bot UI onto the Tech Docs shell.
-
-     The whole look hangs off ONE moving gradient (--holo) and two techniques:
-       1. holo TEXT   — clip the gradient to the glyphs
-       2. holo BORDER — paint the gradient into the border via a two-layer bg
-                        (panel fill in padding-box, spectrum in border-box)
-     ========================================================================== */
-  :root {
-    /* the spectrum: magenta → violet → blue → cyan → teal-green → lime,
-       looping so it scrolls seamlessly */
-    --holo: linear-gradient(115deg,
-      #ff2bd6, #c74bff, #5b6bff, #00e0ff, #1bffc3, #c6ff2e,
-      #00e0ff, #c74bff, #ff2bd6);
-
-    --c-magenta:#ff2bd6; --c-violet:#c74bff; --c-blue:#5b6bff;
-    --c-cyan:#00e0ff; --c-teal:#1bffc3; --c-lime:#c6ff2e;
-
-    /* dark-gray ground, nudged slightly cool toward the accents */
-    --bg-0:#1c1d22;          /* the page */
-    --bg-1:#202127;          /* panel base */
-    --bg-2:#25262d;          /* raised panel base */
-    --ink:#eef4ff;           /* primary text */
-    --muted:#9aa6bd;         /* secondary text */
-    --ground:#b6ff2e;        /* the neon alien ground */
-    --warn:#ffb638;          /* prompts / caution */
-
-    --panel-grad: linear-gradient(160deg, rgba(41,43,52,.96), rgba(28,29,36,.97));
-    --sidebar-grad: linear-gradient(180deg, rgba(24,25,31,.98), rgba(16,17,22,.98));
-    --hairline: rgba(120,180,255,.14);
-    --radius:14px;
-  }
-
-  /* ---- motion ------------------------------------------------------------ */
-  @keyframes holo-text   { to { background-position: 300% 50%; } }
-  /* two layers: [panel fill (static), holo border (scrolls to 300%)] */
-  @keyframes holo-border { to { background-position: 0 0, 300% 50%; } }
-  @keyframes floatgrid   { to { background-position: 0 700px, 0 700px; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
-    #content { scroll-behavior: auto; }
-  }
-
-  /* ---- base -------------------------------------------------------------- */
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body {
-    font-family: 'Share Tech Mono', ui-monospace, Consolas, monospace;
-    background: var(--bg-0);
-    color: var(--ink);
-    display: flex;
-    overflow: hidden;
-  }
-  code, .cmd { font-family: 'Share Tech Mono', ui-monospace, Consolas, "SF Mono", Menlo, monospace; }
-
-  /* backdrop: faint iridescent grid + a neon-green ground glow rising from the
-     bottom, echoing the crystal plain the car sits on */
-  body::before {
-    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(120% 70% at 50% 120%, rgba(182,255,46,.16), rgba(182,255,46,.04) 38%, transparent 60%),
-      radial-gradient(85% 55% at 10% -10%, rgba(199,75,255,.12), transparent 52%),
-      radial-gradient(85% 55% at 92% -6%, rgba(0,224,255,.11), transparent 52%),
-      linear-gradient(90deg, rgba(150,190,255,.05) 1px, transparent 1px),
-      linear-gradient(rgba(150,190,255,.05) 1px, transparent 1px),
-      var(--bg-0);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px, 100% 100%;
-    animation: floatgrid 24s linear infinite;
-  }
-
-  /* iridescent NEON text — the spectrum clipped to the glyphs, lit from behind
-     by a layered glow so it reads like a neon sign */
-  .holo-text {
-    background:var(--holo); background-size:300% 100%;
-    -webkit-background-clip:text; background-clip:text;
-    color:transparent; -webkit-text-fill-color:transparent;
-    animation:holo-text 9s linear infinite;
-    filter:
-      drop-shadow(0 0 4px rgba(0,224,255,.55))
-      drop-shadow(0 0 16px rgba(199,75,255,.5))
-      drop-shadow(0 0 30px rgba(255,43,214,.3));
-  }
-
-  /* ---- Sidebar ----------------------------------------------------------- */
-  #sidebar {
-    width: 280px;
-    min-width: 280px;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    position: relative;
-    z-index: 2;
-    color: var(--muted);
-    /* the signature surface: a moving spectrum painted into the right edge */
-    border: 0 solid transparent;
-    border-right-width: 2px;
-    background:
-      var(--sidebar-grad) padding-box,
-      var(--holo) border-box;
-    background-size: 100% 100%, 300% 300%;
-    background-position: 0 0, 0 50%;
-    animation: holo-border 12s linear infinite;
-    box-shadow:
-      2px 0 18px rgba(0,224,255,.16),
-      6px 0 60px rgba(199,75,255,.12);
-  }
-  .brand {
-    padding: 22px 20px 16px;
-    border-bottom: 1px solid var(--hairline);
-  }
-  .brand h1 {
-    margin: 0;
-    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
-    font-size: 17px;
-    font-weight: 900;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    /* holo text, but the logo tile keeps its own fill */
-    background: var(--holo); background-size: 300% 100%;
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent; -webkit-text-fill-color: transparent;
-    animation: holo-text 9s linear infinite;
-    filter:
-      drop-shadow(0 0 4px rgba(0,224,255,.55))
-      drop-shadow(0 0 16px rgba(199,75,255,.5));
-  }
-  .brand h1 .logo {
-    width: 30px; height: 30px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--c-cyan), var(--c-violet));
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #04070a;
-    -webkit-text-fill-color: #04070a;
-    font-size: 15px;
-    flex: none;
-    box-shadow: 0 0 14px rgba(0,224,255,.5);
-  }
-  .brand .sub {
-    font-size: 11px; color: var(--muted); margin-top: 8px;
-    letter-spacing: 1.6px; text-transform: uppercase;
-  }
-
-  .device-tabs {
-    display: flex;
-    gap: 8px;
-    padding: 14px 16px 10px;
-  }
-  .device-tab {
-    flex: 1;
-    color: var(--ink);
-    border: 1px solid rgba(120,180,255,.25);
-    background: linear-gradient(160deg, rgba(20,28,38,.7), rgba(10,14,20,.7));
-    border-radius: 10px;
-    padding: 8px 4px;
-    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all .25s ease;
-  }
-  .device-tab:hover {
-    border-color: transparent;
-    background: var(--panel-grad) padding-box, var(--holo) border-box;
-    background-size: 100% 100%, 300% 300%;
-    animation: holo-border 6s linear infinite;
-    box-shadow: 0 0 18px rgba(120,120,255,.35);
-    transform: translateY(-2px);
-  }
-  .device-tab.active {
-    border-color: transparent;
-    color: #04070a;
-    background-image: var(--holo);
-    background-size: 300% 100%;
-    animation: holo-text 10s linear infinite;
-    box-shadow: 0 0 20px rgba(0,224,255,.4), 0 0 46px rgba(199,75,255,.24);
-    transform: none;
-  }
-  .device-tab .soon {
-    display: block;
-    font-size: 8.5px;
-    font-weight: 400;
-    opacity: .7;
-    margin-top: 3px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  nav { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
-  nav::-webkit-scrollbar { width: 8px; }
-  nav::-webkit-scrollbar-thumb { background: rgba(120,180,255,.18); border-radius: 4px; }
-  nav::-webkit-scrollbar-thumb:hover { background: rgba(0,224,255,.35); }
-  .nav-label {
-    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
-    font-size: 9.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--muted);
-    padding: 16px 10px 8px;
-  }
-  .nav-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    text-align: left;
-    background: none;
-    border: none;
-    border-left: 3px solid transparent;
-    color: var(--muted);
-    padding: 9px 10px 9px 12px;
-    border-radius: 0 8px 8px 0;
-    font-family: inherit;
-    font-size: 13px;
-    letter-spacing: .3px;
-    cursor: pointer;
-    line-height: 1.35;
-    transition: background .18s ease, color .18s ease, border-color .18s ease;
-  }
-  .nav-item:hover {
-    background: linear-gradient(90deg, rgba(0,224,255,.1), transparent);
-    color: var(--ink);
-    border-left-color: rgba(0,224,255,.45);
-  }
-  .nav-item.active {
-    background: linear-gradient(90deg, rgba(199,75,255,.16), rgba(0,224,255,.05) 60%, transparent);
-    border-left-color: var(--c-cyan);
-    color: #fff;
-    box-shadow: inset 0 0 22px rgba(0,224,255,.07);
-    text-shadow: 0 0 12px rgba(0,224,255,.5);
-  }
-  .nav-item .count {
-    font-size: 10px;
-    color: var(--muted);
-    background: rgba(120,180,255,.08);
-    border: 1px solid var(--hairline);
-    border-radius: 10px;
-    padding: 2px 8px;
-    flex: none;
-    font-variant-numeric: tabular-nums;
-  }
-  .nav-item.active .count {
-    color: var(--c-cyan);
-    border-color: rgba(0,224,255,.4);
-    box-shadow: 0 0 10px rgba(0,224,255,.25);
-  }
-
+<%= partial('shell.css') %>
   /* ---- Main column ------------------------------------------------------- */
-  #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; position: relative; z-index: 1; }
 
   #topbar {
     display: flex;
@@ -454,6 +197,59 @@
     box-shadow: 0 0 18px rgba(43,255,158,.5);
   }
 
+  /* ---- Expandable entries (glossary-style boxes: Jetson / Java) ----------- */
+  .entry.expandable { display: block; padding: 0; cursor: default; }
+  .entry.expandable > summary {
+    display: flex; align-items: baseline; gap: 14px;
+    padding: 10px 70px 10px 20px;
+    cursor: pointer; list-style: none;
+  }
+  .entry.expandable > summary::-webkit-details-marker { display: none; }
+  .entry.expandable > summary::marker { content: ""; }
+  .entry.expandable .chevron {
+    flex: none; color: var(--muted); width: 10px;
+    transition: transform .15s ease, color .15s ease;
+  }
+  .entry.expandable[open] .chevron {
+    transform: rotate(90deg); color: var(--c-cyan);
+    filter: drop-shadow(0 0 6px rgba(0,224,255,.6));
+  }
+  .entry.expandable > summary .cmd { flex: none; }
+  .entry.expandable > summary .desc { padding-top: 0; }
+  .entry.expandable .entry-body {
+    padding: 12px 20px 16px 44px;
+    border-top: 1px dashed var(--hairline);
+    margin-top: 2px;
+  }
+  .meta-grid {
+    display: grid; grid-template-columns: max-content 1fr;
+    gap: 6px 16px; font-size: 13px; margin-bottom: 10px;
+  }
+  .meta-grid .meta-label {
+    font-family: 'Orbitron', 'Share Tech Mono', sans-serif;
+    color: var(--c-violet); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 1.2px; padding-top: 3px;
+  }
+  .meta-grid .meta-value { color: var(--ink); line-height: 1.6; }
+  .examples { display: flex; flex-direction: column; gap: 8px; }
+  .example {
+    position: relative;
+    border: 1px solid rgba(27,255,195,.18);
+    border-radius: 8px;
+    padding: 9px 60px 9px 12px;
+    background: rgba(8,11,17,.72);
+  }
+  .example .code {
+    display: block; font-size: 12.5px;
+    color: var(--c-teal); white-space: pre-wrap; word-break: break-word;
+    text-shadow: 0 0 10px rgba(27,255,195,.28);
+  }
+  .example .result { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .example .result b { color: var(--c-cyan); font-weight: 600; }
+  .example .note { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; opacity: .85; }
+  .example .copy { top: 7px; }
+  .example:hover .copy { opacity: 1; }
+
   mark {
     background: linear-gradient(120deg, var(--c-magenta), var(--c-violet));
     color: #fff; -webkit-text-fill-color: #fff;
@@ -510,13 +306,6 @@
   }
 
   @media (max-width: 860px) {
-    body { flex-direction: column; overflow: auto; }
-    #sidebar {
-      width: 100%; min-width: 0; height: auto;
-      border-right-width: 0; border-bottom-width: 2px;
-      box-shadow: 0 2px 18px rgba(0,224,255,.16);
-    }
-    nav { max-height: 240px; }
     #main { height: auto; }
     #content { overflow: visible; padding: 20px 16px 50px; }
     #topbar { padding: 12px 16px; }
@@ -528,20 +317,7 @@
 <body>
 
 <aside id="sidebar">
-  <div class="brand">
-    <h1><span class="logo">⌘</span> Tech Docs</h1>
-    <div class="sub">Network command reference · <%= command_count %> commands</div>
-  </div>
-
-  <div class="device-tabs">
-    <%- devices.each_with_index do |dev, i| -%>
-    <button class="device-tab<%= ' active' if i.zero? %>" data-device="<%= h dev['id'] %>">
-      <%= h dev['name'].split(' ').first %>
-      <%- if dev['placeholder'] -%><span class="soon">soon</span><%- end -%>
-    </button>
-    <%- end -%>
-  </div>
-
+<%= partial('sidebar_top.html.erb', devices: devices, command_count: command_count, page: :home) -%>
   <nav>
     <%- devices.each_with_index do |dev, di| -%>
     <div class="nav-group<%= ' hidden' unless di.zero? %>" data-device="<%= h dev['id'] %>">
@@ -555,6 +331,8 @@
     </div>
     <%- end -%>
   </nav>
+
+<%= partial('sidebar_bottom.html.erb') -%>
 </aside>
 
 <div id="main">
@@ -593,11 +371,42 @@
           <%- end -%>
           <%- (grp['entries'] || []).each do |e|
                 prompt, cmd = split_prompt(e['cmd']) -%>
-          <div class="entry" data-search="<%= h "#{e['cmd']} #{e['desc']} #{grp['title']} #{sec['title']}".downcase %>">
+          <%- if e['expand'] -%>
+          <details class="entry expandable" data-search="<%= h search_blob(e, grp, sec).downcase %>">
+            <summary>
+              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 1l6 4-6 4V1z" fill="currentColor"/></svg>
+              <span class="cmd" data-copy="<%= h e['cmd'] %>"><span class="cmd-text"><%= h cmd %></span></span>
+              <span class="desc"><%= h e['desc'] %></span>
+            </summary>
+            <div class="entry-body">
+              <%- if e['meta'] -%>
+              <div class="meta-grid">
+                <%- e['meta'].each do |m| -%>
+                <span class="meta-label"><%= h m['label'] %></span><span class="meta-value"><%= h m['value'] %></span>
+                <%- end -%>
+              </div>
+              <%- end -%>
+              <%- if e['examples'] -%>
+              <div class="examples">
+                <%- e['examples'].each do |ex| -%>
+                <div class="example">
+                  <span class="code" data-copy="<%= h ex['code'] %>"><%= h ex['code'] %></span>
+                  <%- if ex['result'] -%><div class="result">→ <b><%= h ex['result'] %></b></div><%- end -%>
+                  <%- if ex['note'] -%><div class="note"><%= h ex['note'] %></div><%- end -%>
+                  <button class="copy" title="Copy example">copy</button>
+                </div>
+                <%- end -%>
+              </div>
+              <%- end -%>
+            </div>
+          </details>
+          <%- else -%>
+          <div class="entry" data-search="<%= h search_blob(e, grp, sec).downcase %>">
             <span class="cmd" data-copy="<%= h e['cmd'] %>"><%- if prompt -%><span class="prompt"><%= h prompt %></span> <%- end -%><span class="cmd-text"><%= h cmd %></span></span>
             <span class="desc"><%= h e['desc'] %></span>
             <button class="copy" title="Copy command">copy</button>
           </div>
+          <%- end -%>
           <%- end -%>
         </div>
         <%- end -%>
@@ -615,7 +424,7 @@
   var search = document.getElementById('search');
   var resultCount = document.getElementById('result-count');
   var noResults = document.getElementById('no-results');
-  var deviceTabs = Array.prototype.slice.call(document.querySelectorAll('.device-tab'));
+  var deviceTabs = Array.prototype.slice.call(document.querySelectorAll('button.device-tab'));
   var navGroups = Array.prototype.slice.call(document.querySelectorAll('.nav-group'));
   var navItems = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.device-panel'));
@@ -708,6 +517,7 @@
       });
       Array.prototype.forEach.call(panel.querySelectorAll('.group, .entry'), function (el) {
         el.classList.remove('hidden');
+        if (el.tagName === 'DETAILS') el.open = false;
       });
       return;
     }
@@ -722,6 +532,7 @@
         Array.prototype.forEach.call(grp.querySelectorAll('.entry'), function (entry) {
           var hit = entry.dataset.search.indexOf(q) !== -1;
           entry.classList.toggle('hidden', !hit);
+          if (entry.tagName === 'DETAILS') entry.open = hit;
           if (hit) { grpMatches++; highlight(entry, raw.trim()); }
         });
         grp.classList.toggle('hidden', grpMatches === 0);
@@ -760,7 +571,7 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.copy');
     if (!btn) return;
-    var cmdEl = btn.parentElement.querySelector('.cmd');
+    var cmdEl = btn.parentElement.querySelector('.cmd, .code');
     var text = cmdEl.dataset.copy;
     // Strip the device prompt (e.g. "R1(config)# ") so what's pasted is runnable
     var stripped = text.replace(/^\S+(?:\([^)]*\))?[#>]\s+/, '');
@@ -780,6 +591,10 @@
         setTimeout(function () { btn.textContent = 'copy'; }, 1500);
       });
   });
+
+  // ---- Open a device from the URL (e.g. /#juniper from the Notes page) ----
+  var startTab = deviceTabs.filter(function (t) { return '#' + t.dataset.device === location.hash; })[0];
+  if (startTab) startTab.click();
 })();
 </script>
 </body>
