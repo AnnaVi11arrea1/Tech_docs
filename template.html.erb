@@ -46,7 +46,6 @@
   @keyframes holo-text   { to { background-position: 300% 50%; } }
   /* two layers: [panel fill (static), holo border (scrolls to 300%)] */
   @keyframes holo-border { to { background-position: 0 0, 300% 50%; } }
-  @keyframes scanline    { 0% { transform: translateY(-100%);} 100% { transform: translateY(100vh);} }
   @keyframes floatgrid   { to { background-position: 0 700px, 0 700px; } }
 
   @media (prefers-reduced-motion: reduce) {
@@ -79,14 +78,6 @@
       var(--bg-0);
     background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px, 100% 100%;
     animation: floatgrid 24s linear infinite;
-  }
-
-  /* a single travelling scanline for the CRT/cyber cue */
-  body::after {
-    content:''; position:fixed; left:0; top:0; width:100%; height:3px; z-index:9999;
-    pointer-events:none; opacity:.5;
-    background:linear-gradient(transparent, rgba(120,220,255,.55), transparent);
-    animation:scanline 9s linear infinite;
   }
 
   /* iridescent NEON text — the spectrum clipped to the glyphs, lit from behind
